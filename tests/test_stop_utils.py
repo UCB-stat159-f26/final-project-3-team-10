@@ -4,7 +4,9 @@ import pandas as pd
 
 from src.stop_utils import (
     parse_stop_datetime,
-    parse_call_datetime
+    parse_call_datetime,
+    classify_stop_activity,
+    classify_call_source
 )
 
 
@@ -64,3 +66,52 @@ def test_parse_call_datetime_missing():
     result = parse_call_datetime(df)
 
     assert pd.isna(result.iloc[0])
+
+def test_classify_stop_activity():
+    df = pd.DataFrame({
+        "CallForService": ["N", "Y", " n ", None, "X"]
+    })
+
+    result = classify_stop_activity(df)
+
+    assert result.tolist() == [
+        "Proactive",
+        "Call-related",
+        "Proactive",
+        "Unknown",
+        "Unknown"
+    ]
+
+
+def test_classify_call_source():
+    df = pd.DataFrame({
+        "Source": [
+            "Telephone",
+            "911 Call",
+            "OnLine",
+            "Officer Initiated",
+            "On View",
+            "Traffic Stop"
+        ]
+    })
+
+    result = classify_call_source(df)
+
+    assert result.tolist() == [
+        "Public-initiated",
+        "Public-initiated",
+        "Public-initiated",
+        "Officer-initiated",
+        "Officer-initiated",
+        "Officer-initiated"
+    ]
+
+
+def test_classify_call_source_unknown():
+    df = pd.DataFrame({
+        "Source": ["Other", None, "CHP Transfer", "Alarm"]
+    })
+
+    result = classify_call_source(df)
+
+    assert result.tolist() == ["Unknown"] * 4
