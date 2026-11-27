@@ -113,3 +113,44 @@ def classify_call_source(df):
         .map(categories)
         .fillna("Unknown")
     )
+
+def bin_by_time(df, group_columns):
+    """Count events by the selected temporal variables.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Records containing temporal variables.
+    group_columns : list of str
+        Columns used to group records.
+
+    Returns
+    -------
+    pandas.Series
+        Event counts for each temporal group.
+    """
+    return df.groupby(group_columns).size()
+
+
+def rate_ratio(numerator, denominator, scale = 100):
+    """Calculate the ratio of two aligned count Series.
+
+    Parameters
+    ----------
+    numerator : pandas.Series
+        Counts of proactive stop events.
+    denominator : pandas.Series
+        Counts of public-initiated calls.
+    scale : float
+        Scaling factor, defaulting to 100.
+
+    Returns
+    -------
+    pandas.Series
+        Ratios per specified scale. Zero denominators
+        produce missing values rather than infinity.
+    """
+    return (
+        numerator /
+        denominator.replace(0, float("nan"))
+    ) * scale
