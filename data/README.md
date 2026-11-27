@@ -51,3 +51,29 @@ Processed data will be stored separately from the original datasets.
 The source datasets may be updated over time. The download date is recorded to document the data snapshot used in this project.
 
 The exact analysis period, filtering criteria, and variable definitions will be documented after inspecting the datasets.
+
+## Supplementary Geographic Data
+
+### U.S. Census Bureau ZCTA Boundaries
+
+- Source: U.S. Census Bureau
+- Dataset: 2024 TIGER/Line Shapefiles
+- Geographic unit: ZIP Code Tabulation Areas (ZCTAs)
+- Download date: November 26, 2026
+- Format: Shapefile
+
+Download URL:
+https://www2.census.gov/geo/tiger/TIGER2024/ZCTA520/tl_2024_us_zcta520.zip
+
+Download and extract the ZIP file into
+`data/raw/tl_2024_us_zcta520/`.
+
+All shapefile components must be stored together in the same directory.
+
+### Purpose
+
+This supplementary dataset provides geographic boundaries for assigning police stop coordinates to ZCTAs and comparing them with the ZIP codes reported in calls for service.
+
+### Limitations
+
+ZCTAs approximate ZIP code geography but are not identical to USPS ZIP codes. Police stop coordinates also have limited spatial precision, which may introduce uncertainty near geographic boundaries.
