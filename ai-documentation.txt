@@ -1,0 +1,58 @@
+AI Usage Documentation — STAT 159 Final Project 3
+
+Team: Team 10 (Julio Diaz, Heejae Lee, Brianna Jordan)
+Parts: Stop Data (RQ1 and RQ2) by Heejae Lee
+Date: November 26–28, 2026
+Tool: OpenAI ChatGPT
+Model: GPT-6.2
+
+Research Question 1 — Geographic Analysis:
+I asked for guidance on comparing the geographic distribution of police stops with calls for service. The AI suggested using Census ZCTA boundaries as a common geographic unit because the two datasets contain different types of geographic information.
+
+I also received help with spatial matching, geographic visualizations, correlation analysis, and checking the sensitivity of the results to boundary uncertainty.
+
+Research Question 2 — Temporal Analysis:
+I asked for guidance on comparing proactive police stops with public-initiated calls across different hours and days of the week.
+
+The AI suggested using stop-to-call ratios and provided guidance and code examples for hourly comparisons, weekday and weekend comparisons, heatmaps, and sensitivity analyses.
+
+Data Exploration and Preprocessing:
+I used AI assistance when working through issues involving missing values, duplicate records, timestamp formats, and the classification of police activity.
+
+I ran the preprocessing code and checked the resulting datasets before proceeding with the main analysis.
+
+Functions and Unit Tests:
+I asked for help organizing reusable Python functions and developing appropriate unit tests. This included timestamp parsing, activity classification, temporal aggregation, and ratio calculations.
+
+I implemented and tested the functions in my local environment. All 13 unit tests passed.
+
+Data Dictionary:
+I used AI assistance to draft variable descriptions, preprocessing explanations, and data-quality notes. I reviewed the documentation based on the variables and analytical decisions used in my notebooks.
+
+Repository Management:
+I asked for guidance on organizing the repository, separating notebooks by analytical purpose, and managing my individual branch through Git.
+
+I also received assistance with troubleshooting notebook-saving issues and recovering missing analytical code. I checked the saved files and committed source code to verify that the necessary analysis was retained.
+
+Makefile:
+I asked for help creating a Makefile that could reproduce the analysis rather than simply generate the final report.
+
+The AI provided guidance on organizing the Makefile rules for data verification, unit testing, preprocessing, and notebook execution.
+
+I installed and configured GNU Make on my Windows system and successfully executed the analysis pipeline using make all.
+
+Report Preparation:
+I asked for guidance on presenting the geographic and temporal findings in a separate Quarto report without displaying computational code.
+
+AI assisted with drafting and organizing the report sections based on the analytical results. I rendered the report, reviewed the figures and tables, and checked the reported findings against my notebook outputs.
+
+My Work:
+Throughout the project, I actively worked on my assigned component using Python, Jupyter Notebook, VS Code, and the terminal.
+
+I managed the analytical workflow, executed the code, inspected the outputs, and verified the results before moving on to subsequent steps. I also organized the repository, tested the analysis pipeline, reviewed the final report, and managed my contributions through incremental Git commits.
+
+AI was used to help establish the workflow, provide coding and writing assistance, and resolve technical difficulties when they arose. I remained actively involved in the implementation, interpretation, and verification of the results.
+
+The analysis code is retained in notebooks/01_stop_exploration.ipynb, notebooks/02_stop_preprocessing.ipynb, notebooks/03_stop_geographic.ipynb, and notebooks/04_stop_temporal.ipynb.
+
+The generated figures and analytical tables are saved in outputs/figures/ and outputs/tables/. My narrative report is maintained in 02_stops-vs-calls.qmd.
