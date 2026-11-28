@@ -1,0 +1,45 @@
+---
+title: "Author Contributions and Individual Reflections"
+format: html
+---
+
+# Heejae Lee — Stop Data Analysis
+
+## Individual Contributions
+
+I was responsible for the police stop component of the project, with a focus on the following two research questions:
+
+- Geographic comparison of police stops and calls for service.
+- Temporal variation in proactive stop-to-call ratios.
+
+My contributions included:
+
+- Data exploration and data quality assessment.
+- Data preprocessing and event-level consolidation.
+- Geographic matching using Census ZCTA boundaries.
+- Geographic distribution and correlation analysis.
+- Hourly and day-of-week comparisons.
+- Geographic and temporal sensitivity analyses.
+- Development of six reusable Python functions.
+- Implementation and validation of 13 unit tests.
+- Generation of 14 figures and 14 analytical tables.
+- Preparation of the data dictionary and reproducibility documentation.
+- Development and testing of the police stop analysis Makefile.
+- Preparation of the narrative report.
+- Management of my individual branch through incremental Git commits.
+
+## Individual Reflection
+
+One of the main things I learned from this project was the importance of reproducibility throughout the entire analysis, rather than treating it as a final step.
+
+Based on the feedback from Project 2, I made an effort to separate notebooks by their analytical purposes, document preprocessing decisions, and make smaller commits throughout the project.
+
+The geographic analysis was particularly challenging because the two datasets represented locations differently. 
+Working through spatial matching and boundary uncertainty helped me understand the importance of checking whether analytical assumptions could affect the results.
+
+I also learned that having existing figures and tables does not necessarily guarantee that an analysis is reproducible. 
+Testing the Makefile helped identify missing notebook code, which I recovered and verified before proceeding.
+
+Overall, this project helped me develop a better understanding of how data analysis, documentation, testing, version control, and reproducibility work together in a data science project.
+
+The remaining team members will add their contributions and individual reflections as their work is completed.
