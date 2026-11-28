@@ -1,0 +1,353 @@
+---
+title: "Police Stops and Public Demand in Berkeley"
+subtitle: "Geographic and Temporal Analysis, 2024–2025"
+author: "Heejae Lee"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Introduction
+
+Police activity and public demand for police services may follow different geographic and temporal patterns. Understanding these differences can provide insight into where and when police stops occur relative to requests for police assistance.
+
+This analysis examines police stop events and calls for service in Berkeley from January 2024 through December 2025. Rather than treating all calls for service as public demand, the analysis distinguishes public-initiated calls from officer-initiated activity.
+
+Police stops that are not associated with calls for service are used as a proxy for proactive police activity.
+
+## Research Questions
+
+1. How does the geographic distribution of police stops compare with the distribution of calls for service across Berkeley?
+
+2. How does the ratio of proactive police stops to public-initiated calls vary by hour of day and day of week?
+
+The objective is to identify geographic and temporal similarities and differences between police activity and public demand, rather than to establish causal relationships or evaluate the appropriateness of policing levels.
+
+# Data and Methodology
+
+## Data Sources
+
+The analysis uses two primary datasets obtained from the Berkeley Police Department Transparency Initiative:
+
+- Berkeley PD Stop Data (2024–Current)
+- Calls for Service
+
+Supplementary 2024 TIGER/Line ZIP Code Tabulation Area (ZCTA) boundaries from the U.S. Census Bureau are used to establish a common geographic unit.
+
+Detailed data acquisition instructions and variable definitions are provided in the [Data Sources](data/README.md) and [Data Dictionary](data/data_dictionary.md).
+
+## Data Preprocessing
+
+Both datasets were restricted to the 2024–2025 study period and filtered to retain records associated with Berkeley.
+
+Repeated person-level police stop records were consolidated using unique stop event identifiers. Timestamps were standardized, and temporal variables were extracted to support comparisons by hour and day of week.
+
+The preprocessing procedure produced 8,752 unique police stop events and 120,419 calls for service records.
+
+## Analytical Samples
+
+| Analysis | Police Stops | Public-Initiated Calls |
+|---|---:|---:|
+| Geographic comparison (all stops) | 8,702 | 89,439 |
+| Geographic comparison (proactive stops) | 6,596 | 89,439 |
+| Temporal comparison (proactive stops) | 6,612 | 89,574 |
+
+The sample sizes differ because geographic analysis requires usable geographic identifiers, while temporal analysis does not.
+
+## Analytical Methods
+
+The geographic analysis compares the relative shares of police stops and public-initiated calls across 13 ZCTAs. Police stop coordinates are assigned to ZCTAs through spatial matching, while calls for service are matched using reported ZIP codes.
+
+Pearson and Spearman correlation coefficients are used to measure geographic similarity.
+
+The temporal analysis compares proactive police stops per 100 public-initiated calls across hours, days of the week, and combinations of both.
+
+Sensitivity analyses are conducted to evaluate the robustness of the findings to geographic boundary uncertainty, year-specific variation, and alternative denominator definitions.
+
+# Geographic Analysis (RQ1)
+
+## Geographic Distribution of Police Stops and Public Calls
+
+The geographic analysis examines whether police stops and public-initiated calls are concentrated in similar areas across Berkeley.
+
+Of the 8,752 eligible police stop events, 8,702 were successfully assigned to ZCTAs. The geographic comparison includes 89,439 public-initiated calls across 13 common ZCTAs.
+
+![Geographic distribution of police stops, proactive stops, and public-initiated calls.](outputs/figures/stop_geographic_share_comparison.png){#fig-geo-distribution width=100%}
+
+As shown in @fig-geo-distribution, ZCTA 94704 accounts for the largest share of both police stops and public-initiated calls. Approximately 28.81% of matched police stops and 26.24% of matched public calls are concentrated in this area.
+
+Although the distributions are broadly similar, several ZCTAs exhibit noticeable differences between police activity and public demand.
+
+![Geographic distribution of police stops and public-initiated calls using a common color scale.](outputs/figures/stop_geographic_distribution_maps.png){#fig-geo-maps width=100%}
+
+The maps in @fig-geo-maps illustrate the overall geographic similarity between the two distributions. However, the intensity of police stop activity relative to public demand varies across individual geographic areas.
+
+## Geographic Differences
+
+To examine geographic differences more directly, the share of public-initiated calls is subtracted from the share of police stops within each ZCTA.
+
+Positive values indicate that an area accounts for a greater share of police stops than public calls, while negative values indicate the opposite.
+
+![Percentage-point differences between police stop shares and public call shares.](outputs/figures/stop_geographic_share_gap.png){#fig-geo-gap width=90%}
+
+| ZCTA | Police Stop Share (%) | Public Call Share (%) | Difference (pp) |
+|---|---:|---:|---:|
+| 94702 | 20.08 | 15.45 | +4.62 |
+| 94720 | 2.86 | 0.02 | +2.84 |
+| 94704 | 28.81 | 26.24 | +2.57 |
+| 94710 | 18.42 | 15.90 | +2.52 |
+| 94709 | 3.63 | 6.26 | -2.63 |
+| 94705 | 6.65 | 9.95 | -3.30 |
+
+ZCTA 94702 exhibits the largest positive difference, while ZCTA 94705 exhibits the largest negative difference.
+
+ZCTA 94720 also shows a notable discrepancy, although its relatively small number of public calls and potential geographic assignment uncertainty require cautious interpretation.
+
+![Spatial distribution of differences between police stop shares and public call shares.](outputs/figures/stop_geographic_gap_map.png){#fig-geo-gap-map width=90%}
+
+These differences describe relative geographic concentrations and should not be interpreted as direct evidence of excessive or insufficient policing.
+
+## Correlation Analysis
+
+Pearson and Spearman correlation coefficients were calculated to quantify the geographic association between police stop activity and public demand.
+
+| Comparison | Pearson Correlation | Spearman Correlation |
+|---|---:|---:|
+| All police stops vs. public calls | 0.9711 | 0.8956 |
+| Proactive stops vs. public calls | 0.9656 | 0.8571 |
+
+![Association between geographic shares of police stops and public-initiated calls.](outputs/figures/stop_geographic_correlation.png){#fig-geo-correlation width=85%}
+
+Both correlation measures indicate strong positive geographic associations. Areas accounting for a larger share of public-initiated calls generally also account for a larger share of police stops.
+
+However, the deviations from the equal-share reference line in @fig-geo-correlation demonstrate that geographic similarity does not imply identical distributions.
+
+## Answer to Research Question 1
+
+Police stops and public-initiated calls are generally concentrated in similar geographic areas across Berkeley. Nevertheless, meaningful descriptive differences remain across individual ZCTAs.
+
+The results suggest strong overall geographic alignment between police stop activity and public demand, rather than a uniform relationship across all areas.
+
+These findings are descriptive and do not establish a causal relationship between public demand and police stop activity.
+
+# Temporal Analysis (RQ2)
+
+## Hourly Distribution of Police Activity and Public Demand
+
+The temporal analysis examines how proactive police activity varies relative to public demand across different hours and days of the week.
+
+The analytical sample includes 6,612 proactive police stops and 89,574 public-initiated calls. Across the entire study period, the overall ratio is approximately 7.38 proactive stops per 100 public calls.
+
+![Hourly distribution of proactive police stops and public-initiated calls.](outputs/figures/stop_temporal_hourly_distribution.png){#fig-hourly-distribution width=100%}
+
+As shown in @fig-hourly-distribution, both activities decline during the early morning hours and increase during the daytime. However, their relative distributions differ throughout the day.
+
+![Hourly proactive stops per 100 public-initiated calls.](outputs/figures/stop_temporal_hourly_ratio.png){#fig-hourly-ratio width=100%}
+
+| Hour | Proactive Stops | Public Calls | Stops per 100 Calls |
+|---|---:|---:|---:|
+| 11 PM | 371 | 3,519 | 10.54 |
+| 8 AM | 380 | 3,772 | 10.07 |
+| 10 PM | 387 | 3,895 | 9.94 |
+| 5 AM | 38 | 1,402 | 2.71 |
+| 6 AM | 40 | 1,851 | 2.16 |
+
+The highest hourly ratio occurs at 11 PM, while the lowest occurs at 6 AM.
+
+These results indicate that proactive police activity is relatively more concentrated during certain morning and late-evening hours compared with public demand.
+
+## Day-of-Week Patterns
+
+The relationship between proactive police stops and public demand also varies across days of the week.
+
+![Weekly distribution of proactive police activity and public demand.](outputs/figures/stop_temporal_weekday_distribution.png){#fig-weekday-distribution width=100%}
+
+![Proactive stops per 100 public calls by day of week.](outputs/figures/stop_temporal_weekday_ratio.png){#fig-weekday-ratio width=100%}
+
+| Day | Proactive Stops | Public Calls | Stops per 100 Calls |
+|---|---:|---:|---:|
+| Monday | 960 | 12,557 | 7.65 |
+| Tuesday | 1,118 | 12,686 | 8.81 |
+| Wednesday | 1,219 | 12,897 | 9.45 |
+| Thursday | 993 | 12,905 | 7.69 |
+| Friday | 884 | 13,922 | 6.35 |
+| Saturday | 789 | 13,088 | 6.03 |
+| Sunday | 649 | 11,519 | 5.63 |
+
+Wednesday exhibits the highest stop-to-call ratio, while Sunday exhibits the lowest.
+
+Although Friday has the largest number of public-initiated calls, its stop-to-call ratio remains below the overall ratio of 7.38.
+
+These differences suggest that proactive police activity and public demand follow distinct weekly patterns.
+
+## Combined Hourly and Weekly Patterns
+
+To examine more detailed temporal variation, proactive stops and public calls are aggregated into 168 combinations of hour and day of week.
+
+![Proactive stops per 100 public calls by hour and day of week.](outputs/figures/stop_temporal_ratio_heatmap.png){#fig-temporal-heatmap width=100%}
+
+The heatmap reveals that relatively high ratios are concentrated in certain weekday morning and late-evening periods.
+
+Wednesday at 8 AM exhibits the highest observed ratio of 17.34 proactive stops per 100 public calls. Saturday at 5 AM exhibits the lowest observed ratio of 0.52.
+
+All 168 time combinations contain public call records, with a minimum of 171 calls per combination. However, extreme ratios should still be interpreted cautiously when proactive stop counts are small.
+
+## Weekday and Weekend Comparison
+
+| Day Type | Proactive Stops | Public Calls | Stops per 100 Calls |
+|---|---:|---:|---:|
+| Weekday | 5,174 | 64,967 | 7.96 |
+| Weekend | 1,438 | 24,607 | 5.84 |
+
+![Comparison of hourly stop-to-call ratios between weekdays and weekends.](outputs/figures/stop_temporal_weekday_weekend.png){#fig-weekday-weekend width=100%}
+
+The overall stop-to-call ratio is higher on weekdays than on weekends.
+
+The difference is particularly noticeable during morning and daytime hours, while some late-evening and overnight periods exhibit similar or higher weekend ratios.
+
+## Answer to Research Question 2
+
+Proactive police activity relative to public demand varies substantially across hours and days of the week.
+
+The ratio is generally higher during weekday mornings and late-evening hours and lower during early-morning hours. Weekdays exhibit a higher overall ratio than weekends.
+
+These findings suggest that proactive police activity does not follow exactly the same temporal distribution as public demand.
+
+The ratios compare aggregated counts from two datasets and should not be interpreted as individual police response probabilities or evidence of causal relationships.
+
+# Sensitivity Analysis
+
+## Geographic Boundary Uncertainty
+
+Police stop coordinates are recorded to three decimal places, which introduces uncertainty when assigning events to geographic boundaries.
+
+Among the 8,702 geographically matched stop events, 2,849 events (32.74%) are located within 75 meters of their assigned ZCTA boundaries.
+
+To evaluate the sensitivity of the geographic findings, these events were excluded in an alternative analysis, leaving 5,853 interior stop events.
+
+An additional sensitivity check excludes ZCTA 94720 because of its unusually large difference between police stop counts and public call counts.
+
+| Scenario | ZCTAs | Pearson Correlation | Spearman Correlation |
+|---|---:|---:|---:|
+| Original analysis | 13 | 0.9711 | 0.8956 |
+| Exclude boundary-sensitive stops | 13 | 0.9663 | 0.9503 |
+| Exclude ZCTA 94720 | 12 | 0.9770 | 0.9720 |
+
+![Sensitivity of geographic distributions to boundary uncertainty.](outputs/figures/stop_geographic_sensitivity.png){#fig-geo-sensitivity width=100%}
+
+The strong positive geographic association remains consistent across all three scenarios.
+
+However, individual geographic shares change noticeably in ZCTAs 94702, 94710, and 94720. Therefore, the overall association appears robust to the examined scenarios, while specific area-level comparisons remain sensitive to geographic assignment uncertainty.
+
+Excluding boundary-sensitive events does not necessarily improve accuracy because the exclusion may disproportionately affect particular areas.
+
+## Yearly Temporal Consistency
+
+To assess whether the temporal patterns are consistent across years, hourly stop-to-call ratios were calculated separately for 2024 and 2025.
+
+| Year | Proactive Stops | Public Calls | Stops per 100 Calls |
+|---|---:|---:|---:|
+| 2024 | 3,219 | 45,228 | 7.12 |
+| 2025 | 3,393 | 44,346 | 7.65 |
+
+![Comparison of hourly stop-to-call ratios across 2024 and 2025.](outputs/figures/stop_temporal_yearly_sensitivity.png){#fig-yearly-sensitivity width=100%}
+
+The Pearson correlation between the two annual hourly ratio profiles is 0.8006, while the Spearman correlation is 0.6870.
+
+These results indicate that the general hourly patterns are reasonably consistent across years, although the magnitude and ranking of individual hourly ratios vary.
+
+## Alternative Denominator Definition
+
+The primary temporal analysis uses public-initiated calls as a measure of public demand.
+
+As an additional sensitivity check, the hourly ratios were recalculated using all calls for service as the denominator.
+
+![Sensitivity of hourly stop-to-call ratios to the denominator definition.](outputs/figures/stop_temporal_denominator_sensitivity.png){#fig-denominator-sensitivity width=100%}
+
+The Pearson correlation between the two hourly ratio profiles is 0.9902.
+
+Although using all calls for service produces lower ratios, the overall hourly pattern remains highly similar.
+
+This finding suggests that the main temporal patterns are not solely driven by the selected denominator definition. Nevertheless, public-initiated calls remain the preferred denominator because they more directly represent reported public demand.
+
+## Summary of Sensitivity Findings
+
+The geographic and temporal findings remain broadly consistent across the examined sensitivity scenarios.
+
+However, robustness to these specific analytical choices does not eliminate other sources of uncertainty or establish causal relationships.
+
+# Limitations
+
+Several limitations should be considered when interpreting the findings.
+
+- **Measurement of proactive activity:** Police stops not associated with calls for service are used as a proxy for proactive police activity. This classification may not capture every form of officer-initiated activity.
+
+- **Measurement of public demand:** Public-initiated calls represent recorded requests for police services rather than the complete underlying demand for public safety.
+
+- **Spatial precision:** Police stop coordinates are recorded to three decimal places, limiting the precision of geographic assignments.
+
+- **Geographic comparability:** Reported ZIP codes and Census ZCTAs are not identical. ZCTA boundaries also do not correspond exactly to Berkeley's municipal boundaries.
+
+- **Missing geographic information:** Records without usable coordinates or ZIP codes are excluded from the geographic analysis, potentially introducing selection bias.
+
+- **Timestamp assumptions:** Police stop timestamps are assumed to represent Berkeley local time.
+
+- **Aggregation:** Stop-to-call ratios compare aggregated event counts rather than individually matched police stops and calls.
+
+- **Unobserved factors:** Police staffing, patrol schedules, population mobility, traffic patterns, and jurisdictional differences may influence the observed distributions.
+
+- **Causal interpretation:** The analysis is descriptive and does not establish whether public demand causes changes in police activity.
+
+Consequently, the observed geographic and temporal differences should not be interpreted as direct evidence of excessive policing, insufficient policing, or unequal treatment.
+
+# Conclusion
+
+This study examined the geographic and temporal relationship between police stop activity and public demand in Berkeley during 2024 and 2025.
+
+For Research Question 1, the results indicate that police stops and public-initiated calls are generally concentrated in similar geographic areas. The Pearson correlation of 0.9711 demonstrates a strong positive geographic association. Nevertheless, individual ZCTAs exhibit meaningful differences in their relative shares of police stops and public calls.
+
+For Research Question 2, proactive police activity relative to public demand varies substantially across hours and days of the week. The overall ratio is 7.38 proactive stops per 100 public calls, with higher ratios during certain weekday mornings and late-evening hours. The weekday ratio of 7.96 exceeds the weekend ratio of 5.84.
+
+Sensitivity analyses indicate that the main findings remain broadly consistent under alternative geographic and temporal analytical definitions.
+
+Taken together, the findings suggest that police stop activity and public demand are geographically associated but do not follow identical spatial or temporal distributions.
+
+These results provide a foundation for the broader team analysis, which will examine how public demand, proactive police activity, and reported crime are related across Berkeley.
+
+# References and Reproducibility
+
+## Data Sources
+
+- Berkeley Police Department. *Berkeley PD Stop Data (2024–Current).* Berkeley Police Department Transparency Initiative.
+
+- Berkeley Police Department. *Calls for Service.* Berkeley Police Department Transparency Initiative.
+
+- U.S. Census Bureau. *2024 TIGER/Line Shapefiles: ZIP Code Tabulation Areas (ZCTAs).*
+
+The BPD datasets were accessed through the [Berkeley Police Department Transparency Initiative](https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search).
+
+Supplementary geographic boundaries were obtained from the [U.S. Census Bureau TIGER/Line Shapefiles](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html).
+
+## Reproducibility
+
+All computational analyses were performed in Python.
+
+The analysis notebooks, reusable functions, unit tests, environment specification, and Makefile are maintained separately from this narrative report.
+
+The corresponding analytical notebooks are:
+
+- [Data Exploration](notebooks/01_stop_exploration.ipynb)
+- [Data Preprocessing](notebooks/02_stop_preprocessing.ipynb)
+- [Geographic Analysis (RQ1)](notebooks/03_stop_geographic.ipynb)
+- [Temporal Analysis (RQ2)](notebooks/04_stop_temporal.ipynb)
+
+Detailed instructions for reproducing the analysis are provided in the [Project README](README.md), [Data Sources](data/README.md), and [Data Dictionary](data/data_dictionary.md).
+
+All figures presented in this report are generated by the analytical notebooks and stored in the repository's output directory.
