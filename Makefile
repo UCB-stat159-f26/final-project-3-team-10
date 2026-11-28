@@ -4,10 +4,10 @@ PYTHON ?= python
 NBCONVERT = $(PYTHON) -m nbconvert
 NB_OPTIONS = --to notebook --execute --ExecutePreprocessor.timeout=1200 --ExecutePreprocessor.kernel_name=python3 --inplace
 
-.PHONY: all stop-analysis check-data test explore preprocess geographic temporal
+.PHONY: all env report stop-analysis check-data test explore preprocess geographic temporal
 
 # Default target
-all: stop-analysis
+all: report
 
 # Complete police stop analysis pipeline
 stop-analysis: geographic temporal
@@ -35,3 +35,11 @@ geographic: preprocess
 # Research Question 2: Temporal analysis
 temporal: preprocess
 	$(NBCONVERT) $(NB_OPTIONS) notebooks/04_stop_temporal.ipynb
+
+# Create the reproducible Conda environment
+env:
+	conda env create -f environment.yml
+
+# Generate the narrative report after completing the analysis
+report: stop-analysis
+	quarto render 02_stops-vs-calls.qmd
