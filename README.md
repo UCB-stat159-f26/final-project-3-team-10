@@ -53,6 +53,9 @@ Stops not associated with calls for service are used as a proxy for proactive po
 | outputs/tables/ | Generated analytical tables |
 | environment.yml | Python environment specification |
 | Makefile | Automated analysis pipeline |
+| 02_stops-vs-calls.qmd | Police stop narrative report |
+| ai-documentation.txt | AI usage documentation |
+| contributions.qmd | Individual contributions and reflections |
 
 ## Reproducibility Instructions
 
@@ -70,9 +73,11 @@ The BPD datasets used in this analysis were downloaded on November 26, 2026. Bec
 
 The Python environment is specified in `environment.yml`.
 
-For users with Conda installed:
+Conda, GNU Make, and Quarto must be installed and available in the system PATH.
 
-    conda env create -f environment.yml
+Run the following commands from the project root:
+
+    make env
     conda activate bpd-analysis
 
 The analysis was developed and tested using Python 3.13.15 in a Windows virtual environment.
@@ -108,8 +113,15 @@ Individual targets are also available:
 | make geographic | Execute geographic analysis |
 | make temporal | Execute temporal analysis |
 | make stop-analysis | Execute the complete police stop analysis |
+| make env | Create the Conda environment |
+| make report | Execute the analysis and render the Quarto report |
+| make all | Reproduce the analysis and generate the HTML report |
 
-The current `make all` target runs the police stop analysis pipeline. It will be expanded when the remaining team analyses and final report are integrated.
+The `make all` target executes the complete police stop analysis pipeline and generates `02_stops-vs-calls.html`.
+
+The full pipeline, including report generation, was successfully tested in the development environment with all 13 unit tests passing and an exit code of zero.
+
+Additional team analyses will be integrated into the Makefile as they are completed.
 
 ### 5. Generated Outputs
 
@@ -181,4 +193,10 @@ The complete police stop analysis pipeline was successfully executed using GNU M
 
 Contributions include data exploration, preprocessing, geographic and temporal analyses, reusable Python functions, unit testing, analytical visualizations, data documentation, and automation of the police stop analysis pipeline.
 
-Individual reflections and the remaining team contributions will be added before final submission.
+Individual contributions and reflections are documented in [contributions.qmd](contributions.qmd).
+
+AI usage is documented in [ai-documentation.txt](ai-documentation.txt).
+
+The police stop narrative report is available in [02_stops-vs-calls.qmd](02_stops-vs-calls.qmd).
+
+Additional team contributions will be incorporated before final submission.
