@@ -1,5 +1,5 @@
 ---
-title: "Author Contributions and Individual Reflections"
+title: Author Contributions and Individual Reflections
 format: html
 ---
 
@@ -43,3 +43,19 @@ Testing the Makefile helped identify missing notebook code, which I recovered an
 Overall, this project helped me develop a better understanding of how data analysis, documentation, testing, version control, and reproducibility work together in a data science project.
 
 The remaining team members will add their contributions and individual reflections as their work is completed.
+
+# Julio Diaz — Calls for Service Analysis
+
+## Individual Contributions
+
+I was responsible for the Berkeley calls-for-service component of the project. My contributions included:
+
+- Grouping call-source labels into public-initiated, officer-initiated, and unclassified categories.
+- Checking key fields for missing values and checking for exact duplicate records.
+- Analyzing call counts and source patterns by year, month, weekday, local hour, and call type.
+- Creating summary tables, visualizations, and written interpretations for the analysis.
+- Adding the notebook to the Makefile workflow and documenting how to run it.
+
+## Individual Reflection
+
+This analysis taught me to give counts the right context before comparing them. For example, I used complete years for the monthly, weekday, and hourly comparisons, and treated 2026 as partial when looking at annual totals. I also learned to describe patterns in the data without claiming they explain why calls occurred.

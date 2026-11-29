@@ -347,6 +347,7 @@ The corresponding analytical notebooks are:
 - [Data Preprocessing](notebooks/02_stop_preprocessing.ipynb)
 - [Geographic Analysis (RQ1)](notebooks/03_stop_geographic.ipynb)
 - [Temporal Analysis (RQ2)](notebooks/04_stop_temporal.ipynb)
+- [Supplementary Calls-for-Service Analysis](notebooks/04_calls_for_service.ipynb)
 
 Detailed instructions for reproducing the analysis are provided in the [Project README](README.md), [Data Sources](data/README.md), and [Data Dictionary](data/data_dictionary.md).
 
