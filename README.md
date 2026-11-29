@@ -201,6 +201,8 @@ The police stop narrative report is available in [02_stops-vs-calls.qmd](02_stop
 
 Additional team contributions will be incorporated before final submission.
 
-## Calls for Service Analysis
+## Calls for Service Analysis - Julio Diaz
 
-`notebooks/04_calls_for_service.ipynb` analyzes Berkeley calls for service by source, year, month, weekday, hour, and call type. Run it with `make calls-for-service`; the full analysis pipeline includes this target.
+I developed `notebooks/04_calls_for_service.ipynb`, which checks the call data and analyzes Berkeley calls for service by source, year, month, weekday, local hour, and call type. The notebook includes summary tables, visualizations, and written interpretations. It can be run with `make calls-for-service` and is included in the full analysis pipeline.
+
+This analysis helped me practice checking data quality and choosing fair comparisons, such as using complete years when comparing monthly patterns. I also learned to describe patterns in the data without treating them as explanations for why calls occurred.
