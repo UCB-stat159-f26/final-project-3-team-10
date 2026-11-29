@@ -100,7 +100,7 @@ Run:
 
     make stop-analysis
 
-The Makefile checks the required raw datasets, runs unit tests, executes the exploration and preprocessing notebooks, and performs both geographic and temporal analyses.
+The Makefile checks the required raw datasets, runs unit tests, executes the exploration and preprocessing notebooks, performs both geographic and temporal analyses, and runs the calls-for-service analysis.
 
 Individual targets are also available:
 
@@ -200,3 +200,7 @@ AI usage is documented in [ai-documentation.txt](ai-documentation.txt).
 The police stop narrative report is available in [02_stops-vs-calls.qmd](02_stops-vs-calls.qmd).
 
 Additional team contributions will be incorporated before final submission.
+
+## Calls for Service Analysis
+
+`notebooks/04_calls_for_service.ipynb` analyzes Berkeley calls for service by source, year, month, weekday, hour, and call type. Run it with `make calls-for-service`; the full analysis pipeline includes this target.
