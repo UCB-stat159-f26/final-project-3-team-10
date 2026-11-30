@@ -1,0 +1,4 @@
+"comparison","pearson","spearman"
+"Crime vs. public calls",0.993062453697151,0.989010989010989
+"Crime vs. police stops",0.975862998623332,0.928571428571429
+"Public calls vs. police stops",0.971121678926319,0.895604395604396

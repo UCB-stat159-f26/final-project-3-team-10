@@ -139,3 +139,119 @@ write.csv(geo_comparison,
 ```
 
 **Findings:** Crime cases are concentrated in the same ZCTAs as calls and stops. 94704 has the largest share of all three (27.1% of crime cases, 26.2% of public calls, and 28.8% of stops), followed by 94710, 94703, and 94702. Together these four ZCTAs have about 77% of crime cases. The smaller ZCTAs (94608, 94609, 94618, 94720) have very few of any of the three.
+
+# Share Gaps
+
+To see where the shares differ, I subtracted the call share from the crime share in each ZCTA (and did the same with stops). A positive gap means the ZCTA has a bigger share of crime than of calls (or stops).
+
+```{r}
+#| label: gaps
+geo_comparison <- geo_comparison |>
+  mutate(crime_call_gap = crime_share - call_share,
+         crime_stop_gap = crime_share - stop_share)
+
+geo_comparison |>
+  select(zcta, crime_share, call_share, stop_share,
+         crime_call_gap, crime_stop_gap) |>
+  arrange(desc(crime_call_gap)) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2)))
+```
+
+```{r}
+#| label: fig-gaps
+#| fig-width: 10
+#| fig-height: 5
+gap_long <- geo_comparison |>
+  select(zcta, crime_call_gap, crime_stop_gap) |>
+  pivot_longer(-zcta, names_to = "comparison", values_to = "gap") |>
+  mutate(comparison = recode(comparison,
+                             crime_call_gap = "Crime share - call share",
+                             crime_stop_gap = "Crime share - stop share"),
+         zcta = factor(zcta, levels = geo_comparison$zcta))
+
+gap_plot <- ggplot(gap_long, aes(x = zcta, y = gap, fill = comparison)) +
+  geom_col(position = "dodge") +
+  geom_hline(yintercept = 0) +
+  scale_fill_manual(values = c("#4D8FEB", "#7F7F7F")) +
+  labs(title = "Difference between crime share and call/stop share by ZCTA",
+       subtitle = "Positive = ZCTA has a bigger share of crime than of calls/stops",
+       x = "ZCTA", y = "Difference (percentage points)", fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+gap_plot
+
+ggsave(file.path(figure_dir, "crime_geographic_share_gap.png"),
+       gap_plot, width = 10, height = 5, dpi = 150)
+```
+
+**Findings:** The crime and call shares are very close everywhere. The biggest gap is in 94710, where crime is 2.4 percentage points higher than calls, and the most negative is 94703 (2.5 points lower). Every other ZCTA is within about 1 point.
+
+The gaps with stops are bigger. 94702 has 20.1% of stops but only 15.3% of crime cases (a gap of -4.8 points), and 94720 (the UC campus) has 2.9% of stops but almost no crime cases or calls. On the other side, mostly residential areas like 94705, 94709, 94708, and 94707 have a bigger share of crime than of stops (about 2 to 3.5 points).
+
+# Correlations
+
+Like the stop analysis, I used Pearson and Spearman correlations across the 13 ZCTAs to measure how similar the distributions are. Pearson uses the actual shares, so it's affected a lot by the big ZCTAs. Spearman only uses the rankings.
+
+```{r}
+#| label: correlations
+share_cols <- c("crime_share", "call_share", "stop_share")
+
+pearson <- cor(geo_comparison[share_cols], method = "pearson")
+spearman <- cor(geo_comparison[share_cols], method = "spearman")
+
+correlation_table <- data.frame(
+  comparison = c("Crime vs. public calls", "Crime vs. police stops",
+                 "Public calls vs. police stops"),
+  pearson = c(pearson["crime_share", "call_share"],
+              pearson["crime_share", "stop_share"],
+              pearson["call_share", "stop_share"]),
+  spearman = c(spearman["crime_share", "call_share"],
+               spearman["crime_share", "stop_share"],
+               spearman["call_share", "stop_share"]))
+
+correlation_table |>
+  mutate(across(where(is.numeric), \(x) round(x, 4)))
+
+write.csv(correlation_table,
+          file.path(table_dir, "crime_geographic_correlations.csv"),
+          row.names = FALSE)
+write.csv(geo_comparison,
+          file.path(table_dir, "crime_geographic_comparison.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-correlation
+#| fig-width: 10
+#| fig-height: 5
+scatter_data <- geo_comparison |>
+  select(zcta, crime_share, call_share, stop_share) |>
+  pivot_longer(c(call_share, stop_share),
+               names_to = "measure", values_to = "other_share") |>
+  mutate(measure = recode(measure,
+                          call_share = "Public calls",
+                          stop_share = "Police stops"))
+
+scatter_plot <- ggplot(scatter_data,
+                       aes(x = other_share, y = crime_share)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed",
+              color = "grey50") +
+  geom_point(size = 2.5, color = "#D55E00") +
+  geom_text(aes(label = zcta), size = 3, vjust = -0.8,
+            check_overlap = TRUE) +
+  facet_wrap(~ measure) +
+  labs(title = "Crime share vs. call share and stop share by ZCTA",
+       subtitle = "Dashed line = equal shares",
+       x = "Share of calls / stops (%)", y = "Share of crime cases (%)") +
+  theme_bw()
+
+scatter_plot
+
+ggsave(file.path(figure_dir, "crime_geographic_correlation.png"),
+       scatter_plot, width = 10, height = 5, dpi = 150)
+```
+
+**Findings:** Crime is very strongly related to calls geographically (Pearson 0.993, Spearman 0.989), and the points sit almost right on the equal-share line. Crime is also strongly related to stops (Pearson 0.976, Spearman 0.929), but a little less than to calls, mostly because of 94702 and 94720. As a check, the calls vs. stops correlations (0.971 and 0.896) match the numbers in Heejae's stop analysis, so I'm using the same data he did.
+
+So where crime is reported matches where people call for help even more closely than where police make stops.
