@@ -1,0 +1,141 @@
+---
+title: "Crime Cases: Geographic Analysis"
+author: "Brianna Jordan"
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+# Objective
+
+This notebook answers my first research question:
+
+> Are reported crimes concentrated in the same areas (ZCTAs) as public calls for service and police stops?
+
+I compare each ZCTA's share of crime cases with its share of public-initiated calls and police stops. For calls and stops I use the counts from Heejae's geographic analysis (`outputs/tables/stop_geographic_comparison.csv`), so all three are measured over the same 13 ZCTAs and the same 2024–2025 period.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+project_root <- if (basename(getwd()) == "notebooks") ".." else "."
+
+source(file.path(project_root, "src", "crime_utils.R"))
+
+processed_dir <- file.path(project_root, "data", "processed")
+table_dir <- file.path(project_root, "outputs", "tables")
+figure_dir <- file.path(project_root, "outputs", "figures")
+dir.create(table_dir, showWarnings = FALSE, recursive = TRUE)
+dir.create(figure_dir, showWarnings = FALSE, recursive = TRUE)
+
+# colors for the three measures, used in every plot
+measure_colors <- c("Crime cases" = "#D55E00",
+                    "Public calls" = "#4D8FEB",
+                    "Police stops" = "#7F7F7F")
+```
+
+# Load the Data
+
+```{r}
+#| label: load-data
+crime <- read.csv(file.path(processed_dir, "crime_cases_2024_2025.csv"),
+                  colClasses = c(zcta = "character"))
+
+# calls and stops by ZCTA from the stop analysis
+stop_geo <- read.csv(file.path(table_dir, "stop_geographic_comparison.csv"),
+                     colClasses = c(ZCTA = "character"),
+                     check.names = FALSE)
+
+cat("Crime cases:", format(nrow(crime), big.mark = ","), "\n")
+cat("ZCTAs in the stop analysis:", nrow(stop_geo), "\n")
+```
+
+# Match the Geography
+
+The stop analysis uses 13 ZCTAs. I checked which crime ZIP codes are not in that list.
+
+```{r}
+#| label: match-zctas
+study_zctas <- stop_geo$ZCTA
+
+crime |>
+  filter(!zcta %in% study_zctas) |>
+  count(zcta, name = "cases")
+
+# keep only cases in the 13 shared ZCTAs
+crime_geo <- crime |>
+  filter(zcta %in% study_zctas)
+
+cat("Crime cases in shared ZCTAs:", format(nrow(crime_geo), big.mark = ","),
+    "of", format(nrow(crime), big.mark = ","), "\n")
+```
+
+Only one case (in 94612) is outside the shared ZCTAs, so almost nothing is lost. 94608 is in the stop analysis but has no crime cases, so its crime share is 0.
+
+# Shares by ZCTA
+
+```{r}
+#| label: shares
+crime_shares <- share_by_group(crime_geo$zcta) |>
+  rename(zcta = group, crime_cases = count, crime_share = share)
+
+geo_comparison <- stop_geo |>
+  select(zcta = ZCTA,
+         public_calls = `Public Calls`,
+         police_stops = `All Stops`,
+         call_share = `Call Share (%)`,
+         stop_share = `Stop Share (%)`) |>
+  left_join(crime_shares, by = "zcta") |>
+  # 94608 has no crime cases
+  mutate(crime_cases = coalesce(crime_cases, 0L),
+         crime_share = coalesce(crime_share, 0)) |>
+  arrange(desc(crime_cases))
+
+geo_comparison |>
+  mutate(across(ends_with("share"), \(x) round(x, 2)))
+```
+
+```{r}
+#| label: fig-shares
+#| fig-width: 10
+#| fig-height: 5
+share_long <- geo_comparison |>
+  select(zcta, crime_share, call_share, stop_share) |>
+  pivot_longer(-zcta, names_to = "measure", values_to = "share") |>
+  mutate(measure = recode(measure,
+                          crime_share = "Crime cases",
+                          call_share = "Public calls",
+                          stop_share = "Police stops"),
+         measure = factor(measure, levels = names(measure_colors)),
+         zcta = factor(zcta, levels = geo_comparison$zcta))
+
+share_plot <- ggplot(share_long, aes(x = zcta, y = share, fill = measure)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = measure_colors) +
+  labs(title = "Share of crime cases, public calls, and police stops by ZCTA",
+       subtitle = "Berkeley, 2024–2025",
+       x = "ZCTA", y = "Share of total (%)", fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+share_plot
+
+ggsave(file.path(figure_dir, "crime_geographic_share_comparison.png"),
+       share_plot, width = 10, height = 5, dpi = 150)
+```
+
+```{r}
+#| label: save-shares
+write.csv(geo_comparison,
+          file.path(table_dir, "crime_geographic_comparison.csv"),
+          row.names = FALSE)
+```
+
+**Findings:** Crime cases are concentrated in the same ZCTAs as calls and stops. 94704 has the largest share of all three (27.1% of crime cases, 26.2% of public calls, and 28.8% of stops), followed by 94710, 94703, and 94702. Together these four ZCTAs have about 77% of crime cases. The smaller ZCTAs (94608, 94609, 94618, 94720) have very few of any of the three.
