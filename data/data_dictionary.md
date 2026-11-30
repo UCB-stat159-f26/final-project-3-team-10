@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-This document describes the variables, preprocessing decisions, and analytical measures used in the police stop component of the project.
+This document describes the variables, preprocessing decisions, and analytical measures used in the police stop component of the project. The crime component is described in Section 12.
 
 The proposed study period is January 1, 2024 through December 31, 2025.
 
@@ -197,3 +197,67 @@ Unit tests are maintained in `tests/test_stop_utils.py`.
 Generated figures and analytical tables are stored in `outputs/figures/` and `outputs/tables/`, respectively.
 
 The raw datasets are preserved without modification.
+
+## 12. Crime Cases Component
+
+### Processed Crime Cases Dataset
+
+File: `data/processed/crime_cases_2024_2025.csv`
+
+- Observations: 19,410
+- Variables: 12
+- Unit of observation: One crime case (the raw data has one row per charge)
+- Created by: `notebooks/06_crime_preprocessing.qmd`
+
+| Variable | Data Type | Description |
+|---|---|---|
+| case_number | String | Unique case identifier (first four digits are the reporting year) |
+| datetime | Datetime | Occurrence time in Berkeley local time, saved with its UTC offset |
+| year | Integer | Calendar year of occurrence |
+| month | Integer | Calendar month (1-12) |
+| hour | Integer | Hour of day (0-23) |
+| day_of_week | String | Day of the week |
+| day_type | String | Weekday or Weekend |
+| incident_type | String | Incident category recorded by BPD |
+| offense_category | String | Property, Violent, or Other (see below) |
+| n_charges | Integer | Number of charge rows combined into the case |
+| zcta | String | Five-digit ZIP code, used to match the ZCTAs in the stop analysis |
+| estimated_time | Boolean | TRUE if the occurrence time is exactly on the hour |
+
+### Offense Categories
+
+Incident types are grouped with `classify_offense()` in `src/crime_utils.R`.
+
+| Category | Incident types |
+|---|---|
+| Property | Arson, auto/commercial/residential burglary, fraud/forgery, identity theft, felony and misdemeanor theft, theft from auto, theft from person, vandalism, vehicle stolen |
+| Violent | Felony and misdemeanor assault/battery, brandishing a weapon, child abuse, domestic violence, gun/weapon, homicide, kidnapping, robbery, sexual assault (felony, misdemeanor, juvenile) |
+| Other | All remaining crime types, such as disturbance, narcotics, vehicle code violations, DUI, and municipal code violations |
+| Non-criminal (removed) | 2nd Response, City Incident Documentation, Death Investigation, Missing Adult, Missing Juvenile, Outside Agency Report, Runaway Juvenile, Vehicle Recovered |
+
+### Crime Preprocessing Decisions
+
+- **Consolidation:** Charge-level rows were combined into one row per `Case_Number`. Occurrence time, incident type, block address, and ZIP code were checked to be identical within every case before combining (no conflicts were found).
+- **Time zone:** `Occurred_Datetime` is stored in UTC and was converted to America/Los_Angeles, the same as calls for service.
+- **Study period:** Cases that occurred from January 1, 2024 through December 31, 2025 (local time) were kept. One case with no occurrence time was dropped.
+- **Non-criminal records:** 162 cases with non-criminal incident types were removed.
+- **Geography:** ZIP codes were standardized to five digits. All cases had a usable ZIP code.
+- **Estimated times:** About 33% of occurrence times are exactly on the hour, which suggests many are approximate. These are flagged rather than removed and used in a sensitivity check.
+
+### Crime Analytical Sample
+
+| Step | Cases |
+|---|---:|
+| Raw rows (charges) | 146,882 |
+| Unique cases (2016–2026) | 107,305 |
+| Cases occurring in 2024–2025 | 19,572 |
+| After removing non-criminal records | 19,410 |
+
+### Crime Reproducibility
+
+The crime notebooks are written in R (Quarto):
+
+1. `notebooks/05_crime_exploration.qmd`
+2. `notebooks/06_crime_preprocessing.qmd`
+
+Reusable R functions are in `src/crime_utils.R`, and unit tests are in `tests/test_crime_utils.R`.
