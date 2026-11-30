@@ -349,3 +349,77 @@ ggsave(file.path(figure_dir, "crime_geographic_category_composition.png"),
 **Findings:** All three offense categories follow calls very closely (Pearson around 0.99 for each), so no single type of crime is driving the match between crime and calls. Violent crime follows stops the most closely (Pearson 0.986, compared with 0.962 for property crime).
 
 The mix of crime is different across areas though. Citywide, 68% of cases are property crimes and 16% are violent. The ZCTAs with the most calls (94704, 94702, and 94703) have a higher share of violent crime (18–19%), while the more residential ZCTAs in the hills (94705, 94707, and 94708) are mostly property crime (76–78%) with only 8–12% violent. So the busiest areas get more of every type of crime, but violent crime is a bit more concentrated there.
+
+# Sensitivity Checks
+
+With only 13 ZCTAs, a few areas could have a big effect on the correlations. I checked whether the results hold up when I:
+
+1. drop 94720 (the UC campus), which Heejae also dropped in his sensitivity check, since campus calls mostly go to UCPD instead of BPD
+2. drop the four ZCTAs with very few cases (fewer than 100 crime cases): 94720, plus 94608, 94609, and 94618, which are mostly in Oakland or Emeryville and only touch the edge of Berkeley
+3. use 2024 and 2025 crime separately, to see if the pattern is the same both years
+
+```{r}
+#| label: sensitivity
+# correlation of crime shares with call and stop shares for a set of ZCTAs.
+# shares are recalculated within the kept ZCTAs so they add up to 100
+scenario_correlations <- function(data, scenario) {
+  data <- data |>
+    mutate(crime_share = crime_cases / sum(crime_cases) * 100,
+           call_share = public_calls / sum(public_calls) * 100,
+           stop_share = police_stops / sum(police_stops) * 100)
+
+  data.frame(
+    scenario = scenario,
+    zctas = nrow(data),
+    pearson_calls = cor(data$crime_share, data$call_share),
+    spearman_calls = cor(data$crime_share, data$call_share,
+                         method = "spearman"),
+    pearson_stops = cor(data$crime_share, data$stop_share),
+    spearman_stops = cor(data$crime_share, data$stop_share,
+                         method = "spearman"))}
+
+small_zctas <- geo_comparison$zcta[geo_comparison$crime_cases < min_cases]
+small_zctas
+
+# crime cases by ZCTA for one year, joined to the call and stop counts
+year_counts <- function(yr) {
+  crime_geo |>
+    filter(year == yr) |>
+    count(zcta, name = "crime_cases") |>
+    right_join(select(geo_comparison, zcta, public_calls, police_stops),
+               by = "zcta") |>
+    mutate(crime_cases = coalesce(crime_cases, 0L))}
+
+sensitivity_table <- bind_rows(
+  scenario_correlations(geo_comparison, "Original (all 13 ZCTAs)"),
+  scenario_correlations(filter(geo_comparison, zcta != "94720"),
+                        "Drop 94720 (UC campus)"),
+  scenario_correlations(filter(geo_comparison, !zcta %in% small_zctas),
+                        "Drop ZCTAs with < 100 cases"),
+  scenario_correlations(year_counts(2024), "2024 crime only"),
+  scenario_correlations(year_counts(2025), "2025 crime only"))
+
+sensitivity_table |>
+  mutate(across(where(is.double), \(x) round(x, 3)))
+
+write.csv(sensitivity_table,
+          file.path(table_dir, "crime_geographic_sensitivity.csv"),
+          row.names = FALSE)
+```
+
+**Findings:** The results barely change in any of the checks. Crime vs. calls stays between 0.98 and 0.99 for both Pearson and Spearman in every scenario, and 2024 and 2025 look almost the same. Crime vs. stops goes up when 94720 is dropped (Spearman goes from 0.929 to 0.979), which makes sense since the campus has lots of stops but almost no BPD crime cases or calls. So the main result isn't coming from a few unusual ZCTAs or from one year.
+
+# Answer to Research Question 1
+
+**Are reported crimes concentrated in the same areas as public calls and police stops?**
+
+Yes, crime cases are distributed across Berkeley's ZCTAs almost exactly like public calls for service (Pearson 0.993, Spearman 0.989), and every ZCTA's crime share is within about 2.5 percentage points of its call share. Crime also lines up strongly with police stops (Pearson 0.976, Spearman 0.929), but not quite as closely. The main differences are 94702 and the UC campus (94720), which have more stops than their share of crime, and the more residential hill areas, which have more crime than their share of stops.
+
+This holds for property, violent, and other crime, and it doesn't change when small ZCTAs, the campus, or either year is left out. The mix of crime does vary, with the busiest areas having a somewhat higher share of violent crime.
+
+# Limitations
+
+- **ZIP codes are big areas.** With only 13 ZCTAs, and a few of them tiny, this can only show broad patterns, not block-level ones.
+- **ZIP codes and ZCTAs aren't exactly the same**, and some ZCTAs are mostly outside Berkeley, so their shares are small and less meaningful.
+- **Reported crime isn't all crime.** Cases only exist if someone reports them, and people who call more may also report more crime, which could make the two look more similar than the actual crime is.
+- **The comparison is descriptive.** It shows that crime, calls, and stops happen in the same places, not that one causes the other.
