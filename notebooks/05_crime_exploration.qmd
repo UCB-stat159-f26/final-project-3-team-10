@@ -1,0 +1,232 @@
+---
+title: "Crime Cases: Data Exploration"
+author: "Brianna Jordan"
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+# Objective
+
+Before cleaning anything, I wanted to look at the Berkeley PD Cases (2016 to Current) data to see what it looks like and what problems it has. The things I checked were:
+
+- what one row represents (a charge or a whole case)
+- missing values
+- whether 2024 and 2025 are fully covered
+- how accurate the occurrence times are
+- what location info there is to compare with calls and stops
+- what incident types are in the data
+
+The raw file isn't changed here. The cleaning happens in `06_crime_preprocessing.qmd`.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(ggplot2)
+
+# works whether you render from the project root or notebooks/
+project_root <- if (basename(getwd()) == "notebooks") ".." else "."
+
+source(file.path(project_root, "src", "crime_utils.R"))
+
+raw_data_dir <- file.path(project_root, "data", "raw")
+
+# same study period as the stop analysis
+study_years <- 2024:2025
+```
+
+# Loading the Data
+
+I read everything in as text so case numbers and ZIP codes don't get changed. The file has a byte-order mark at the start, so `fileEncoding = "UTF-8-BOM"` keeps it from messing up the first column name.
+
+```{r}
+#| label: load-data
+cases_raw <- read.csv(
+  file.path(raw_data_dir, "Berkeley_PD_Cases_2016_to_Current.csv"),
+  colClasses = "character",
+  fileEncoding = "UTF-8-BOM")
+
+# blanks are missing values in this file
+cases_raw[cases_raw == ""] <- NA
+
+cat("Rows:", format(nrow(cases_raw), big.mark = ","), "\n")
+cat("Columns:", ncol(cases_raw), "\n")
+head(cases_raw, 5)
+```
+
+# Missing Values
+
+```{r}
+#| label: missing-values
+missing_summary <- data.frame(
+  missing = colSums(is.na(cases_raw)),
+  missing_pct = round(colMeans(is.na(cases_raw)) * 100, 2))
+
+missing_summary
+```
+
+**Findings:** There isn't much missing data. `Block_Address` has the most missing (4,155 rows, about 2.8%) but `ZIP_Code` has none, and ZIP is what I'm using for location, so this doesn't really matter. Only one row is missing `Occurred_Datetime`. `Statute_Type` says "None" for 45 rows but I'm not using that column.
+
+# What Is One Row?
+
+Some cases have more than one charge, so I checked if case numbers repeat.
+
+```{r}
+#| label: rows-per-case
+rows_per_case <- count(cases_raw, Case_Number, name = "rows")
+
+cat("Rows:", format(nrow(cases_raw), big.mark = ","), "\n")
+cat("Unique case numbers:", format(nrow(rows_per_case), big.mark = ","), "\n")
+
+# how many cases have 1, 2, 3... rows
+count(rows_per_case, rows, name = "cases") |> head(10)
+```
+
+```{r}
+#| label: example-case
+# the case with the most rows, as an example
+example_case <- rows_per_case$Case_Number[which.max(rows_per_case$rows)]
+
+cases_raw |>
+  filter(Case_Number == example_case) |>
+  select(Case_Number, Occurred_Datetime, Incident_Type,
+         Statute, Statute_Description, ZIP_Code) |>
+  head(8)
+```
+
+```{r}
+#| label: consolidate
+# this errors if any case has different dates, types, addresses,
+# or ZIPs across its rows
+cases <- consolidate_cases(cases_raw)
+
+cat("Cases after consolidating:", format(nrow(cases), big.mark = ","), "\n")
+```
+
+**Findings:** Each row is a charge, not a case. The 146,882 rows are 107,305 unique cases, and about 79% of cases only have one row. The date, incident type, address, and ZIP are always the same within a case (otherwise `consolidate_cases()` would have stopped), so I can keep one row per case without losing anything. This is the same idea as the stop analysis counting each stop once.
+
+# Time Coverage
+
+The times are in UTC, so I converted them to Berkeley time like the calls data.
+
+```{r}
+#| label: parse-times
+cases$datetime <- parse_case_datetime(cases$Occurred_Datetime)
+
+cat("Earliest:", format(min(cases$datetime, na.rm = TRUE)), "\n")
+cat("Latest:", format(max(cases$datetime, na.rm = TRUE)), "\n")
+cat("Missing times:", sum(is.na(cases$datetime)), "\n")
+```
+
+```{r}
+#| label: cases-per-year
+#| fig-width: 9
+#| fig-height: 4
+cases_per_year <- cases |>
+  filter(!is.na(datetime)) |>
+  count(year = lubridate::year(datetime), name = "cases")
+
+cases_per_year
+
+ggplot(cases_per_year, aes(x = factor(year), y = cases)) +
+  geom_col(fill = "#4D8FEB") +
+  labs(title = "Crime cases by year (2026 is partial)",
+       x = "Year", y = "Cases") +
+  theme_bw()
+```
+
+```{r}
+#| label: reporting-lag
+# the first 4 digits of the case number are the year it was reported,
+# so I compared that to the year it actually happened
+reporting_lag <- cases |>
+  filter(!is.na(datetime)) |>
+  mutate(lag_years = as.integer(substr(Case_Number, 1, 4)) -
+           lubridate::year(datetime)) |>
+  count(lag_years, name = "cases")
+
+reporting_lag |> head(6)
+```
+
+**Findings:** The data goes from January 2016 to July 2026. 2024 (10,320 cases) and 2025 (9,252 cases) are both complete, so I can use the same 2024–2025 period as the stop analysis. 2026 is only partly there so I'm leaving it out.
+
+About 2% of cases were reported in a later year than they happened. Since the data goes into mid 2026, most late reports for 2025 should already be included, but a few could still be missing.
+
+# How Accurate Are the Times?
+
+Calls get a timestamp automatically, but crime times usually come from the victim, who might only know roughly when it happened. So I checked if the times look rounded.
+
+```{r}
+#| label: hour-distribution
+#| fig-width: 10
+#| fig-height: 4
+study_cases <- cases |>
+  filter(!is.na(datetime), lubridate::year(datetime) %in% study_years) |>
+  mutate(hour = lubridate::hour(datetime),
+         estimated_time = flag_estimated_time(datetime))
+
+ggplot(study_cases, aes(x = factor(hour))) +
+  geom_bar(fill = "#4D8FEB") +
+  labs(title = "Crime cases by hour, 2024–2025",
+       x = "Hour of day", y = "Cases") +
+  theme_bw()
+```
+
+```{r}
+#| label: on-hour-share
+# if minutes were random, only about 1 in 60 (1.7%) would be :00
+on_hour_pct <- mean(study_cases$estimated_time) * 100
+midnight_pct <- mean(study_cases$estimated_time & study_cases$hour == 0) * 100
+
+cat(sprintf("Exactly on the hour: %.1f%%\n", on_hour_pct))
+cat(sprintf("Exactly midnight: %.1f%%\n", midnight_pct))
+```
+
+**Findings:** About 33% of times are exactly on the hour, when we'd expect around 1.7% if the minutes were real. There are also big spikes at midnight and noon. So a lot of these times are probably estimates, and I need to be careful with hour-by-hour results. In the temporal analysis I'll check if the results change when I drop the on-the-hour times.
+
+# Location Info
+
+```{r}
+#| label: geography
+count(cases, City, name = "cases")
+
+# ZIP codes in 2024-2025
+count(study_cases, ZIP_Code, name = "cases", sort = TRUE)
+```
+
+**Findings:** Every case is listed as Berkeley. In 2024–2025 there are 13 ZIP codes, and 12 of them are in the 13 ZCTAs from the stop analysis (94612 isn't, but it only has 1 case). Most cases are in 94704, 94710, 94703, and 94702. There are no coordinates, so I'm using ZIP codes, which is how the calls were matched to ZCTAs in the stop analysis too.
+
+# Incident Types
+
+```{r}
+#| label: incident-types
+count(study_cases, Incident_Type, name = "cases", sort = TRUE)
+```
+
+```{r}
+#| label: offense-categories
+study_cases |>
+  mutate(offense_category = classify_offense(Incident_Type)) |>
+  count(offense_category, name = "cases", sort = TRUE)
+```
+
+**Findings:** There are 38 incident types in 2024–2025, and the most common ones are property crimes like petty theft, auto burglary, and stolen cars. When I grouped them, about two thirds are property crimes, and violent and other offenses are around 16% each.
+
+162 cases aren't really crimes (things like "Vehicle Recovered", "Outside Agency Report", missing persons, and death investigations), so I'm taking those out in preprocessing.
+
+# Summary / Next Steps
+
+For preprocessing, I need to:
+
+1. Combine charge rows into one row per case
+2. Convert times to Berkeley time
+3. Keep only 2024–2025
+4. Drop the non-criminal incident types
+5. Add the offense categories
+6. Clean the ZIP codes so they match the calls data
+7. Flag the on-the-hour times for the sensitivity check

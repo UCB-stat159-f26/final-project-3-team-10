@@ -1,0 +1,200 @@
+---
+title: "Crime Cases: Data Preprocessing"
+author: "Brianna Jordan"
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+# Objective
+
+This notebook cleans the Berkeley PD Cases data based on what I found in `05_crime_exploration.qmd`. The result is one row per crime case in 2024–2025, saved to `data/processed/` so the geographic and temporal notebooks don't have to redo the cleaning every time.
+
+The steps are:
+
+1. Combine charge rows into one row per case
+2. Convert times to Berkeley time and keep only 2024–2025
+3. Drop incident types that aren't crimes
+4. Add offense categories
+5. Clean ZIP codes so they match the calls data
+6. Flag times that are exactly on the hour
+7. Check the result and save it
+
+```{r}
+#| label: setup
+library(dplyr)
+
+project_root <- if (basename(getwd()) == "notebooks") ".." else "."
+
+source(file.path(project_root, "src", "crime_utils.R"))
+
+raw_data_dir <- file.path(project_root, "data", "raw")
+processed_dir <- file.path(project_root, "data", "processed")
+dir.create(processed_dir, showWarnings = FALSE, recursive = TRUE)
+
+# same study period as the stop analysis
+study_start <- as.POSIXct("2024-01-01 00:00:00", tz = "America/Los_Angeles")
+study_end <- as.POSIXct("2026-01-01 00:00:00", tz = "America/Los_Angeles")
+```
+
+# Load the Raw Data
+
+```{r}
+#| label: load-data
+cases_raw <- read.csv(
+  file.path(raw_data_dir, "Berkeley_PD_Cases_2016_to_Current.csv"),
+  colClasses = "character",
+  fileEncoding = "UTF-8-BOM")
+
+cases_raw[cases_raw == ""] <- NA
+
+cat("Raw rows:", format(nrow(cases_raw), big.mark = ","), "\n")
+```
+
+# Combine Charges into Cases
+
+In the exploration I found that each row is a charge, and that case-level fields never conflict, so I keep one row per case. `consolidate_cases()` checks this again and would stop if anything changed in a new download.
+
+```{r}
+#| label: consolidate
+cases <- consolidate_cases(cases_raw)
+
+cat("Cases:", format(nrow(cases), big.mark = ","), "\n")
+```
+
+# Berkeley Time and Study Period
+
+I used the same cutoffs as the stop analysis: January 1, 2024 through December 31, 2025 in Berkeley local time. The one case with no time gets dropped here since it can't be placed in the period.
+
+```{r}
+#| label: study-period
+cases <- cases |>
+  mutate(datetime = parse_case_datetime(Occurred_Datetime))
+
+study_cases <- cases |>
+  filter(!is.na(datetime),
+         datetime >= study_start,
+         datetime < study_end)
+
+cat("Cases in 2024-2025:", format(nrow(study_cases), big.mark = ","), "\n")
+count(study_cases, year = lubridate::year(datetime), name = "cases")
+```
+
+# Drop Non-Criminal Records
+
+Some incident types are records like recovered vehicles or missing persons, not crimes. Since my questions are about reported crime, I took these out (the list is `NON_CRIMINAL_TYPES` in `src/crime_utils.R`).
+
+```{r}
+#| label: non-criminal
+# what is being removed
+study_cases |>
+  filter(Incident_Type %in% NON_CRIMINAL_TYPES) |>
+  count(Incident_Type, name = "cases", sort = TRUE)
+
+crime_cases <- study_cases |>
+  filter(!Incident_Type %in% NON_CRIMINAL_TYPES)
+
+cat("Crime cases after dropping non-criminal records:",
+    format(nrow(crime_cases), big.mark = ","), "\n")
+```
+
+# Offense Categories
+
+I grouped the incident types into Property, Violent, and Other using `classify_offense()`, so I can compare types of crime later.
+
+```{r}
+#| label: offense-category
+crime_cases <- crime_cases |>
+  mutate(offense_category = classify_offense(Incident_Type))
+
+count(crime_cases, offense_category, name = "cases", sort = TRUE)
+```
+
+# Clean ZIP Codes
+
+The ZIPs already looked clean in the exploration, but I still ran `standardize_zip()` so they're in the same 5-digit format as the ZCTAs in the stop analysis.
+
+```{r}
+#| label: zip-codes
+crime_cases <- crime_cases |>
+  mutate(zcta = standardize_zip(ZIP_Code))
+
+cat("Cases without a usable ZIP:", sum(is.na(crime_cases$zcta)), "\n")
+count(crime_cases, zcta, name = "cases", sort = TRUE)
+```
+
+# Time Variables and Estimated Times
+
+These are the same time variables the stop analysis uses (hour, day of week, weekday vs. weekend), plus the flag for times that are exactly on the hour.
+
+```{r}
+#| label: time-variables
+day_levels <- c("Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday")
+
+crime_cases <- crime_cases |>
+  mutate(
+    year = lubridate::year(datetime),
+    month = lubridate::month(datetime),
+    hour = lubridate::hour(datetime),
+    day_of_week = factor(weekdays(datetime), levels = day_levels),
+    day_type = ifelse(day_of_week %in% c("Saturday", "Sunday"),
+                      "Weekend", "Weekday"),
+    estimated_time = flag_estimated_time(datetime))
+
+cat(sprintf("Times exactly on the hour: %.1f%%\n",
+            mean(crime_cases$estimated_time) * 100))
+```
+
+# Checks
+
+Before saving, I checked that the cleaned data looks the way it should.
+
+```{r}
+#| label: checks
+stopifnot(
+  !any(duplicated(crime_cases$Case_Number)),       # one row per case
+  all(crime_cases$year %in% 2024:2025),            # only the study period
+  !any(crime_cases$Incident_Type %in% NON_CRIMINAL_TYPES),
+  !any(is.na(crime_cases$offense_category)),
+  !any(is.na(crime_cases$zcta)),
+  !any(is.na(crime_cases$day_of_week)))
+
+cat("All checks passed.\n")
+```
+
+# Save the Processed Data
+
+I only kept the columns the later notebooks need. The datetime is saved as text with the time zone offset so it reads back in correctly.
+
+```{r}
+#| label: save
+crime_processed <- crime_cases |>
+  transmute(
+    case_number = Case_Number,
+    datetime = format(datetime, "%Y-%m-%d %H:%M:%S %z"),
+    year, month, hour, day_of_week, day_type,
+    incident_type = Incident_Type,
+    offense_category,
+    n_charges,
+    zcta,
+    estimated_time
+  )
+
+write.csv(crime_processed,
+          file.path(processed_dir, "crime_cases_2024_2025.csv"),
+          row.names = FALSE)
+
+cat("Saved", format(nrow(crime_processed), big.mark = ","), "cases to",
+    "data/processed/crime_cases_2024_2025.csv\n")
+head(crime_processed)
+```
+
+# Summary
+
+The cleaned dataset has 19,410 crime cases from 2024–2025, one row per case. Every case has a ZIP code, a Berkeley local time, and an offense category. About a third of the times are flagged as possibly estimated, which I'll use for the sensitivity check in the temporal analysis.

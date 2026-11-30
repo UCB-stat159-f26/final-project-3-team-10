@@ -25,3 +25,6 @@ Thumbs.db
 
 # Environment variables and secrets
 .env
+# Rendered Quarto notebook outputs (rebuilt by make)
+notebooks/*.html
+notebooks/*_files/
