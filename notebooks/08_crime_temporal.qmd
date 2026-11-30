@@ -1,0 +1,414 @@
+---
+title: "Crime Cases: Temporal Analysis"
+author: "Brianna Jordan"
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+# Objective
+
+This notebook answers my second research question:
+
+> How does the number of crime cases per 100 public calls vary by hour of day and day of week?
+
+The idea is the same as the stop-to-call ratio in Heejae's temporal analysis, but with crime cases instead of proactive stops. A high ratio means a lot of crime happens at that time compared to how much people call for help, and a low ratio means people call a lot compared to how much crime is reported.
+
+The public call counts come from the stop analysis tables (`outputs/tables/stop_temporal_*.csv`), so the calls are defined the same way (public-initiated, Berkeley, 2024–2025, local time).
+
+One difference to keep in mind: crime times are when the crime happened (often estimated by the victim), while call times are when the call was made.
+
+```{r}
+#| label: setup
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+project_root <- if (basename(getwd()) == "notebooks") ".." else "."
+
+source(file.path(project_root, "src", "crime_utils.R"))
+
+processed_dir <- file.path(project_root, "data", "processed")
+table_dir <- file.path(project_root, "outputs", "tables")
+figure_dir <- file.path(project_root, "outputs", "figures")
+dir.create(table_dir, showWarnings = FALSE, recursive = TRUE)
+dir.create(figure_dir, showWarnings = FALSE, recursive = TRUE)
+
+day_levels <- c("Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday")
+```
+
+# Load the Data
+
+```{r}
+#| label: load-data
+crime <- read.csv(file.path(processed_dir, "crime_cases_2024_2025.csv"),
+                  colClasses = c(zcta = "character")) |>
+  mutate(day_of_week = factor(day_of_week, levels = day_levels))
+
+# public calls by hour and by day from the stop analysis
+calls_hourly <- read.csv(file.path(table_dir, "stop_temporal_hourly_comparison.csv"),
+                         check.names = FALSE) |>
+  select(hour, public_calls = `Public Calls`)
+
+calls_weekday <- read.csv(file.path(table_dir, "stop_temporal_weekday_comparison.csv"),
+                          check.names = FALSE) |>
+  select(day_of_week, public_calls = `Public Calls`)
+
+cat("Crime cases:", format(nrow(crime), big.mark = ","), "\n")
+cat("Public calls:", format(sum(calls_hourly$public_calls), big.mark = ","), "\n")
+```
+
+# Overall Ratio
+
+```{r}
+#| label: overall-ratio
+overall_ratio <- rate_per(nrow(crime), sum(calls_hourly$public_calls))
+
+cat(sprintf("Crime cases per 100 public calls: %.2f\n", overall_ratio))
+```
+
+Overall there are about 21.7 crime cases for every 100 public calls in 2024–2025.
+
+# Hour of Day
+
+```{r}
+#| label: hourly
+hourly <- crime |>
+  count(hour, name = "crime_cases") |>
+  right_join(calls_hourly, by = "hour") |>
+  mutate(crime_cases = coalesce(crime_cases, 0L),
+         crimes_per_100_calls = rate_per(crime_cases, public_calls),
+         crime_share = crime_cases / sum(crime_cases) * 100,
+         call_share = public_calls / sum(public_calls) * 100) |>
+  arrange(hour)
+
+hourly |>
+  mutate(across(where(is.double), \(x) round(x, 2)))
+
+write.csv(hourly, file.path(table_dir, "crime_temporal_hourly.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-hourly-share
+#| fig-width: 10
+#| fig-height: 4.5
+hourly_share_plot <- hourly |>
+  select(hour, `Crime cases` = crime_share, `Public calls` = call_share) |>
+  pivot_longer(-hour, names_to = "measure", values_to = "share") |>
+  ggplot(aes(x = hour, y = share, color = measure)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  scale_color_manual(values = c("Crime cases" = "#D55E00",
+                                "Public calls" = "#4D8FEB")) +
+  scale_x_continuous(breaks = 0:23) +
+  labs(title = "Share of crime cases and public calls by hour",
+       subtitle = "Berkeley, 2024–2025",
+       x = "Hour of day", y = "Share of total (%)", color = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+hourly_share_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_hourly_distribution.png"),
+       hourly_share_plot, width = 10, height = 4.5, dpi = 150)
+```
+
+```{r}
+#| label: fig-hourly-ratio
+#| fig-width: 10
+#| fig-height: 4.5
+hourly_ratio_plot <- ggplot(hourly, aes(x = hour, y = crimes_per_100_calls)) +
+  geom_col(fill = "#D55E00") +
+  geom_hline(yintercept = overall_ratio, linetype = "dashed") +
+  scale_x_continuous(breaks = 0:23) +
+  labs(title = "Crime cases per 100 public calls by hour",
+       subtitle = "Dashed line = overall ratio",
+       x = "Hour of day", y = "Crime cases per 100 calls") +
+  theme_bw()
+
+hourly_ratio_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_hourly_ratio.png"),
+       hourly_ratio_plot, width = 10, height = 4.5, dpi = 150)
+```
+
+**Findings:** Crime cases and calls follow a similar daily pattern (low overnight, rising through the day), but the ratio still changes a lot by hour:
+
+- The highest ratio is at midnight (47.8 crimes per 100 calls), and there's another spike at noon (26.5). These two hours are exactly where the estimated times pile up (crimes recorded as 00:00 or 12:00), so they're probably inflated. I check this in the sensitivity section.
+- Besides those two spikes, the ratio is highest in the evening, from about 5 PM to 9 PM (24–25), and also in the early morning hours (3–5 AM) when there are very few calls.
+- The lowest ratios are in the morning, from 7 to 11 AM (14–17), with the lowest at 9 AM (14.0). People make a lot of calls in the morning compared to how much crime is reported then.
+
+# Day of Week
+
+```{r}
+#| label: weekday
+weekday <- crime |>
+  count(day_of_week, name = "crime_cases") |>
+  mutate(day_of_week = as.character(day_of_week)) |>
+  right_join(calls_weekday, by = "day_of_week") |>
+  mutate(crimes_per_100_calls = rate_per(crime_cases, public_calls),
+         day_of_week = factor(day_of_week, levels = day_levels)) |>
+  arrange(day_of_week)
+
+weekday |>
+  mutate(across(where(is.double), \(x) round(x, 2)))
+
+write.csv(weekday, file.path(table_dir, "crime_temporal_weekday.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-weekday
+#| fig-width: 8
+#| fig-height: 4.5
+weekday_plot <- ggplot(weekday, aes(x = day_of_week, y = crimes_per_100_calls)) +
+  geom_col(fill = "#D55E00") +
+  geom_hline(yintercept = overall_ratio, linetype = "dashed") +
+  labs(title = "Crime cases per 100 public calls by day of week",
+       subtitle = "Dashed line = overall ratio",
+       x = NULL, y = "Crime cases per 100 calls") +
+  theme_bw()
+
+weekday_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_weekday_ratio.png"),
+       weekday_plot, width = 8, height = 4.5, dpi = 150)
+```
+
+# Weekdays vs. Weekends
+
+```{r}
+#| label: day-type
+calls_day_type <- read.csv(file.path(table_dir, "stop_temporal_day_type_comparison.csv"),
+                           check.names = FALSE) |>
+  select(day_type = `Day Type`, public_calls = `Public Calls`)
+
+day_type <- crime |>
+  count(day_type, name = "crime_cases") |>
+  left_join(calls_day_type, by = "day_type") |>
+  mutate(crimes_per_100_calls = rate_per(crime_cases, public_calls))
+
+day_type |>
+  mutate(across(where(is.double), \(x) round(x, 2)))
+
+write.csv(day_type, file.path(table_dir, "crime_temporal_day_type.csv"),
+          row.names = FALSE)
+```
+
+**Findings:** The differences between days are much smaller than between hours. The ratio is highest early in the week (Monday 22.8, Tuesday 22.7) and slowly goes down to the lowest on Saturday (19.8). Weekdays (22.2) are a little higher than weekends (20.2). This is the same direction as the stop ratio in the stop analysis (7.96 on weekdays vs. 5.84 on weekends), but the difference is smaller for crime. Weekends have more calls but not more crime, so the ratio drops.
+
+# Hour and Day Together
+
+To see if the hourly pattern is different on different days, I calculated the ratio for all 168 combinations of hour and day.
+
+```{r}
+#| label: combined
+calls_combined <- read.csv(file.path(table_dir, "stop_temporal_combined_comparison.csv"),
+                           check.names = FALSE) |>
+  select(day_of_week, hour, public_calls = `Public Calls`)
+
+combined <- crime |>
+  count(day_of_week, hour, name = "crime_cases") |>
+  mutate(day_of_week = as.character(day_of_week)) |>
+  right_join(calls_combined, by = c("day_of_week", "hour")) |>
+  mutate(crime_cases = coalesce(crime_cases, 0L),
+         crimes_per_100_calls = rate_per(crime_cases, public_calls),
+         day_of_week = factor(day_of_week, levels = day_levels))
+
+cat("Hour-day combinations:", nrow(combined), "\n")
+cat("Fewest calls in a combination:", min(combined$public_calls), "\n")
+cat("Fewest crime cases in a combination:", min(combined$crime_cases), "\n")
+
+# highest and lowest combinations
+combined |> arrange(desc(crimes_per_100_calls)) |> head(5)
+combined |> arrange(crimes_per_100_calls) |> head(5)
+
+write.csv(combined, file.path(table_dir, "crime_temporal_combined.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-heatmap
+#| fig-width: 11
+#| fig-height: 4.5
+heatmap_plot <- ggplot(combined,
+                       aes(x = hour, y = day_of_week,
+                           fill = crimes_per_100_calls)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#FFF5EB", high = "#D55E00") +
+  scale_x_continuous(breaks = 0:23, expand = c(0, 0)) +
+  scale_y_discrete(limits = rev(day_levels)) +
+  labs(title = "Crime cases per 100 public calls by hour and day",
+       x = "Hour of day", y = NULL, fill = "Crimes per\n100 calls") +
+  theme_minimal()
+
+heatmap_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_ratio_heatmap.png"),
+       heatmap_plot, width = 11, height = 4.5, dpi = 150)
+```
+
+**Findings:** Every hour-day combination has at least 171 calls and 33 crime cases, so none of the ratios are based on tiny numbers. The heatmap shows that the midnight spike happens on every day, and it's strongest on weekdays (Monday at midnight is the highest at 74.4). The lowest ratios are all in the morning, around 7 to 11 AM, on both weekdays and weekends (the lowest is Tuesday at 9 AM, 11.5). So the hour of the day matters a lot more than the day of the week.
+
+# Sensitivity Checks
+
+## Removing Estimated Times
+
+About a third of crime times are exactly on the hour and are probably estimates (see the exploration notebook). To see how much they affect the hourly pattern, I redid the hourly ratios using only crimes with exact times (not on the hour).
+
+Since this removes about a third of the crimes, all of the ratios go down. To compare the shape of the two patterns, I also divided each hour's ratio by that version's overall ratio, so 1 means "average" in both.
+
+```{r}
+#| label: exact-times
+exact_hourly <- crime |>
+  filter(!estimated_time) |>
+  count(hour, name = "crime_cases") |>
+  right_join(calls_hourly, by = "hour") |>
+  mutate(crime_cases = coalesce(crime_cases, 0L),
+         crimes_per_100_calls = rate_per(crime_cases, public_calls))
+
+exact_overall <- rate_per(sum(exact_hourly$crime_cases),
+                          sum(exact_hourly$public_calls))
+
+cat(sprintf("Crimes with exact times: %s (%.1f%%)\n",
+            format(sum(!crime$estimated_time), big.mark = ","),
+            mean(!crime$estimated_time) * 100))
+cat(sprintf("Overall ratio with exact times only: %.2f\n", exact_overall))
+
+time_sensitivity <- hourly |>
+  select(hour, all_times = crimes_per_100_calls) |>
+  left_join(select(exact_hourly, hour, exact_only = crimes_per_100_calls),
+            by = "hour") |>
+  mutate(all_times_index = all_times / overall_ratio,
+         exact_only_index = exact_only / exact_overall)
+
+time_sensitivity |>
+  mutate(across(where(is.double), \(x) round(x, 2)))
+
+cat(sprintf("Correlation between the two hourly patterns: %.3f\n",
+            cor(time_sensitivity$all_times, time_sensitivity$exact_only)))
+
+# same thing without midnight and noon, where most estimated times are
+no_spikes <- filter(time_sensitivity, !hour %in% c(0, 12))
+cat(sprintf("Correlation without midnight and noon: %.3f\n",
+            cor(no_spikes$all_times, no_spikes$exact_only)))
+
+write.csv(time_sensitivity,
+          file.path(table_dir, "crime_temporal_estimated_time_sensitivity.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-exact-times
+#| fig-width: 10
+#| fig-height: 4.5
+exact_plot <- time_sensitivity |>
+  select(hour, `All crime times` = all_times_index,
+         `Exact times only` = exact_only_index) |>
+  pivot_longer(-hour, names_to = "version", values_to = "index") |>
+  ggplot(aes(x = hour, y = index, color = version)) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  scale_color_manual(values = c("All crime times" = "#D55E00",
+                                "Exact times only" = "#000000")) +
+  scale_x_continuous(breaks = 0:23) +
+  labs(title = "Hourly crime-to-call ratio with and without estimated times",
+       subtitle = "Each line divided by its own overall ratio (1 = average)",
+       x = "Hour of day", y = "Ratio relative to overall", color = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+exact_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_estimated_time_sensitivity.png"),
+       exact_plot, width = 10, height = 4.5, dpi = 150)
+```
+
+**Findings:** About 67% of crimes have exact times, and using only those drops the overall ratio to 14.5. The estimated times make a big difference at the two spike hours. Midnight goes from 2.2 times the average ratio to only 1.15, and noon goes from 1.22 to 0.97, which is basically average. So the midnight and noon spikes are mostly from estimated times, not from more crime actually happening then.
+
+The rest of the pattern stays the same. Without midnight and noon, the two versions have a correlation of 0.91. With exact times only, the highest ratios are in the early morning (4–5 AM, about 1.3–1.4 times average) and the evening (5–8 PM, about 1.15–1.2), and the lowest are still in the morning (8–9 AM, about 0.7).
+
+## Each Year Separately
+
+```{r}
+#| label: yearly
+calls_yearly <- read.csv(file.path(table_dir, "stop_temporal_yearly_comparison.csv"),
+                         check.names = FALSE) |>
+  select(year, hour, public_calls = `Public Calls`)
+
+yearly <- crime |>
+  count(year, hour, name = "crime_cases") |>
+  right_join(calls_yearly, by = c("year", "hour")) |>
+  mutate(crime_cases = coalesce(crime_cases, 0L),
+         crimes_per_100_calls = rate_per(crime_cases, public_calls))
+
+# overall ratio in each year
+yearly |>
+  group_by(year) |>
+  summarise(crime_cases = sum(crime_cases),
+            public_calls = sum(public_calls)) |>
+  mutate(crimes_per_100_calls = round(rate_per(crime_cases, public_calls), 2)) |>
+  as.data.frame()
+
+yearly_wide <- yearly |>
+  select(year, hour, crimes_per_100_calls) |>
+  pivot_wider(names_from = year, values_from = crimes_per_100_calls,
+              names_prefix = "ratio_")
+
+cat(sprintf("Pearson correlation of 2024 and 2025 hourly ratios: %.3f\n",
+            cor(yearly_wide$ratio_2024, yearly_wide$ratio_2025)))
+cat(sprintf("Spearman correlation: %.3f\n",
+            cor(yearly_wide$ratio_2024, yearly_wide$ratio_2025,
+                method = "spearman")))
+
+write.csv(yearly, file.path(table_dir, "crime_temporal_yearly.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-yearly
+#| fig-width: 10
+#| fig-height: 4.5
+yearly_plot <- ggplot(yearly, aes(x = hour, y = crimes_per_100_calls,
+                                  color = factor(year))) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  scale_color_manual(values = c("2024" = "#4D8FEB", "2025" = "#D55E00")) +
+  scale_x_continuous(breaks = 0:23) +
+  labs(title = "Crime cases per 100 public calls by hour, 2024 vs. 2025",
+       x = "Hour of day", y = "Crime cases per 100 calls", color = "Year") +
+  theme_bw() +
+  theme(legend.position = "top")
+
+yearly_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_yearly_sensitivity.png"),
+       yearly_plot, width = 10, height = 4.5, dpi = 150)
+```
+
+**Findings:** The overall ratio was a little higher in 2024 (22.6) than in 2025 (20.7), because there were fewer crime cases in 2025 but about the same number of calls. The hourly pattern is very similar in both years (Pearson 0.951, Spearman 0.849), so it isn't coming from just one year.
+
+# Answer to Research Question 2
+
+**How does the number of crime cases per 100 public calls vary by hour of day and day of week?**
+
+Overall there are about 21.7 crime cases for every 100 public calls, but this changes a lot by hour. Crime is high relative to calls in the evening (5–9 PM) and the early morning (3–5 AM), and low in the morning (7–11 AM), when people make a lot of calls compared to how much crime is reported. The big spikes at midnight and noon are mostly from crime times that were estimated and recorded on the hour, so they shouldn't be taken at face value.
+
+The day of the week matters much less. The ratio is a bit higher on weekdays (22.2) than weekends (20.2), and highest at the start of the week. The hourly pattern is about the same in 2024 and 2025.
+
+Compared with the stop analysis, crime and proactive stops are both low relative to calls in the early morning around 6–7 AM and both higher on weekdays, but crime is high in the evening while stops were highest in the morning around 8 AM and late at night.
+
+# Limitations
+
+- **Crime times are often estimated.** About a third are exactly on the hour, which creates spikes at midnight and noon. The sensitivity check helps, but the exact times might not be a random sample either (for example, crimes that someone saw happen are probably more likely to have exact times).
+- **Crime and call times measure different things.** Crime times are when the crime happened, and call times are when someone called. A crime that happened overnight might be reported with a call the next morning.
+- **The ratio compares totals.** It doesn't mean that a certain percent of calls are about crimes, since crime cases and calls aren't matched to each other.
+- **Reported crime isn't all crime**, and the analysis is descriptive, so it doesn't explain why the patterns happen.
