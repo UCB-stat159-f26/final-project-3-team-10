@@ -1,0 +1,104 @@
+---
+title: "Crime Cases: Data Preprocessing"
+author: "Brianna Jordan"
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+---
+
+# Objective
+
+This notebook cleans the Berkeley PD Cases data based on what I found in `05_crime_exploration.qmd`. The result is one row per crime case in 2024–2025, saved to `data/processed/` so the geographic and temporal notebooks don't have to redo the cleaning every time.
+
+The steps are:
+
+1. Combine charge rows into one row per case
+2. Convert times to Berkeley time and keep only 2024–2025
+3. Drop incident types that aren't crimes
+4. Add offense categories
+5. Clean ZIP codes so they match the calls data
+6. Flag times that are exactly on the hour
+7. Check the result and save it
+
+```{r}
+#| label: setup
+library(dplyr)
+
+project_root <- if (basename(getwd()) == "notebooks") ".." else "."
+
+source(file.path(project_root, "src", "crime_utils.R"))
+
+raw_data_dir <- file.path(project_root, "data", "raw")
+processed_dir <- file.path(project_root, "data", "processed")
+dir.create(processed_dir, showWarnings = FALSE, recursive = TRUE)
+
+# same study period as the stop analysis
+study_start <- as.POSIXct("2024-01-01 00:00:00", tz = "America/Los_Angeles")
+study_end <- as.POSIXct("2026-01-01 00:00:00", tz = "America/Los_Angeles")
+```
+
+# Load the Raw Data
+
+```{r}
+#| label: load-data
+cases_raw <- read.csv(
+  file.path(raw_data_dir, "Berkeley_PD_Cases_2016_to_Current.csv"),
+  colClasses = "character",
+  fileEncoding = "UTF-8-BOM")
+
+cases_raw[cases_raw == ""] <- NA
+
+cat("Raw rows:", format(nrow(cases_raw), big.mark = ","), "\n")
+```
+
+# Combine Charges into Cases
+
+In the exploration I found that each row is a charge, and that case-level fields never conflict, so I keep one row per case. `consolidate_cases()` checks this again and would stop if anything changed in a new download.
+
+```{r}
+#| label: consolidate
+cases <- consolidate_cases(cases_raw)
+
+cat("Cases:", format(nrow(cases), big.mark = ","), "\n")
+```
+
+# Berkeley Time and Study Period
+
+I used the same cutoffs as the stop analysis: January 1, 2024 through December 31, 2025 in Berkeley local time. The one case with no time gets dropped here since it can't be placed in the period.
+
+```{r}
+#| label: study-period
+cases <- cases |>
+  mutate(datetime = parse_case_datetime(Occurred_Datetime))
+
+study_cases <- cases |>
+  filter(!is.na(datetime),
+         datetime >= study_start,
+         datetime < study_end)
+
+cat("Cases in 2024-2025:", format(nrow(study_cases), big.mark = ","), "\n")
+count(study_cases, year = lubridate::year(datetime), name = "cases")
+```
+
+# Drop Non-Criminal Records
+
+Some incident types are records like recovered vehicles or missing persons, not crimes. Since my questions are about reported crime, I took these out (the list is `NON_CRIMINAL_TYPES` in `src/crime_utils.R`).
+
+```{r}
+#| label: non-criminal
+# what is being removed
+study_cases |>
+  filter(Incident_Type %in% NON_CRIMINAL_TYPES) |>
+  count(Incident_Type, name = "cases", sort = TRUE)
+
+crime_cases <- study_cases |>
+  filter(!Incident_Type %in% NON_CRIMINAL_TYPES)
+
+cat("Crime cases after dropping non-criminal records:",
+    format(nrow(crime_cases), big.mark = ","), "\n")
+```
