@@ -144,3 +144,115 @@ ggsave(file.path(figure_dir, "crime_temporal_hourly_ratio.png"),
 - The highest ratio is at midnight (47.8 crimes per 100 calls), and there's another spike at noon (26.5). These two hours are exactly where the estimated times pile up (crimes recorded as 00:00 or 12:00), so they're probably inflated. I check this in the sensitivity section.
 - Besides those two spikes, the ratio is highest in the evening, from about 5 PM to 9 PM (24–25), and also in the early morning hours (3–5 AM) when there are very few calls.
 - The lowest ratios are in the morning, from 7 to 11 AM (14–17), with the lowest at 9 AM (14.0). People make a lot of calls in the morning compared to how much crime is reported then.
+
+# Day of Week
+
+```{r}
+#| label: weekday
+weekday <- crime |>
+  count(day_of_week, name = "crime_cases") |>
+  mutate(day_of_week = as.character(day_of_week)) |>
+  right_join(calls_weekday, by = "day_of_week") |>
+  mutate(crimes_per_100_calls = rate_per(crime_cases, public_calls),
+         day_of_week = factor(day_of_week, levels = day_levels)) |>
+  arrange(day_of_week)
+
+weekday |>
+  mutate(across(where(is.double), \(x) round(x, 2)))
+
+write.csv(weekday, file.path(table_dir, "crime_temporal_weekday.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-weekday
+#| fig-width: 8
+#| fig-height: 4.5
+weekday_plot <- ggplot(weekday, aes(x = day_of_week, y = crimes_per_100_calls)) +
+  geom_col(fill = "#D55E00") +
+  geom_hline(yintercept = overall_ratio, linetype = "dashed") +
+  labs(title = "Crime cases per 100 public calls by day of week",
+       subtitle = "Dashed line = overall ratio",
+       x = NULL, y = "Crime cases per 100 calls") +
+  theme_bw()
+
+weekday_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_weekday_ratio.png"),
+       weekday_plot, width = 8, height = 4.5, dpi = 150)
+```
+
+# Weekdays vs. Weekends
+
+```{r}
+#| label: day-type
+calls_day_type <- read.csv(file.path(table_dir, "stop_temporal_day_type_comparison.csv"),
+                           check.names = FALSE) |>
+  select(day_type = `Day Type`, public_calls = `Public Calls`)
+
+day_type <- crime |>
+  count(day_type, name = "crime_cases") |>
+  left_join(calls_day_type, by = "day_type") |>
+  mutate(crimes_per_100_calls = rate_per(crime_cases, public_calls))
+
+day_type |>
+  mutate(across(where(is.double), \(x) round(x, 2)))
+
+write.csv(day_type, file.path(table_dir, "crime_temporal_day_type.csv"),
+          row.names = FALSE)
+```
+
+**Findings:** The differences between days are much smaller than between hours. The ratio is highest early in the week (Monday 22.8, Tuesday 22.7) and slowly goes down to the lowest on Saturday (19.8). Weekdays (22.2) are a little higher than weekends (20.2). This is the same direction as the stop ratio in the stop analysis (7.96 on weekdays vs. 5.84 on weekends), but the difference is smaller for crime. Weekends have more calls but not more crime, so the ratio drops.
+
+# Hour and Day Together
+
+To see if the hourly pattern is different on different days, I calculated the ratio for all 168 combinations of hour and day.
+
+```{r}
+#| label: combined
+calls_combined <- read.csv(file.path(table_dir, "stop_temporal_combined_comparison.csv"),
+                           check.names = FALSE) |>
+  select(day_of_week, hour, public_calls = `Public Calls`)
+
+combined <- crime |>
+  count(day_of_week, hour, name = "crime_cases") |>
+  mutate(day_of_week = as.character(day_of_week)) |>
+  right_join(calls_combined, by = c("day_of_week", "hour")) |>
+  mutate(crime_cases = coalesce(crime_cases, 0L),
+         crimes_per_100_calls = rate_per(crime_cases, public_calls),
+         day_of_week = factor(day_of_week, levels = day_levels))
+
+cat("Hour-day combinations:", nrow(combined), "\n")
+cat("Fewest calls in a combination:", min(combined$public_calls), "\n")
+cat("Fewest crime cases in a combination:", min(combined$crime_cases), "\n")
+
+# highest and lowest combinations
+combined |> arrange(desc(crimes_per_100_calls)) |> head(5)
+combined |> arrange(crimes_per_100_calls) |> head(5)
+
+write.csv(combined, file.path(table_dir, "crime_temporal_combined.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: fig-heatmap
+#| fig-width: 11
+#| fig-height: 4.5
+heatmap_plot <- ggplot(combined,
+                       aes(x = hour, y = day_of_week,
+                           fill = crimes_per_100_calls)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#FFF5EB", high = "#D55E00") +
+  scale_x_continuous(breaks = 0:23, expand = c(0, 0)) +
+  scale_y_discrete(limits = rev(day_levels)) +
+  labs(title = "Crime cases per 100 public calls by hour and day",
+       x = "Hour of day", y = NULL, fill = "Crimes per\n100 calls") +
+  theme_minimal()
+
+heatmap_plot
+
+ggsave(file.path(figure_dir, "crime_temporal_ratio_heatmap.png"),
+       heatmap_plot, width = 11, height = 4.5, dpi = 150)
+```
+
+**Findings:** Every hour-day combination has at least 171 calls and 33 crime cases, so none of the ratios are based on tiny numbers. The heatmap shows that the midnight spike happens on every day, and it's strongest on weekdays (Monday at midnight is the highest at 74.4). The lowest ratios are all in the morning, around 7 to 11 AM, on both weekdays and weekends (the lowest is Tuesday at 9 AM, 11.5). So the hour of the day matters a lot more than the day of the week.
