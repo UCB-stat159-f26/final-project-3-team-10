@@ -1,10 +1,10 @@
 # tests for src/crime_utils.R
-# run from project root: Rscript -e "testthat::test_dir('tests/testthat')"
+# run from project root: Rscript -e "testthat::test_dir('tests')"
 
-source(file.path("..", "..", "src", "crime_utils.R"), chdir = TRUE)
+source(file.path("..", "src", "crime_utils.R"))
 
 
-# --- parse_case_datetime ---
+# tests for parse_case_datetime
 
 test_that("parse_case_datetime converts UTC to Pacific standard time", {
   result <- parse_case_datetime("2025/01/15 18:00:00+00")
@@ -24,7 +24,7 @@ test_that("parse_case_datetime returns NA for invalid values", {
 })
 
 
-# --- consolidate_cases ---
+# tests for consolidate_cases
 
 charge_rows <- data.frame(
   Case_Number = c("A", "A", "B"),
@@ -59,7 +59,7 @@ test_that("consolidate_cases stops when a required column is missing", {
 })
 
 
-# --- standardize_zip ---
+# tests for standardize_zip
 
 test_that("standardize_zip cleans common formats", {
   raw <- c("94704", " 94710 ", "94702.0", "94705-1234")
@@ -71,7 +71,7 @@ test_that("standardize_zip returns NA for invalid values", {
 })
 
 
-# --- flag_estimated_time ---
+# tests for flag_estimated_time
 
 test_that("flag_estimated_time flags times exactly on the hour", {
   times <- as.POSIXct(c("2025-01-01 00:00:00", "2025-01-01 12:00:00",
@@ -84,7 +84,7 @@ test_that("flag_estimated_time rejects non-datetime input", {
 })
 
 
-# --- classify_offense ---
+# tests for classify_offense
 
 test_that("classify_offense assigns each category", {
   types <- c("Burglary Auto", "Robbery", "Disturbance",
@@ -94,7 +94,7 @@ test_that("classify_offense assigns each category", {
 })
 
 
-# --- share_by_group ---
+# tests for share_by_group
 
 test_that("share_by_group shares sum to 100 and ignore NA", {
   result <- share_by_group(c("94704", "94704", "94710", NA, "94702"))
@@ -107,7 +107,7 @@ test_that("share_by_group stops on all-missing input", {
 })
 
 
-# --- rate_per ---
+# tests for rate_per
 
 test_that("rate_per scales ratios and returns NA for zero denominators", {
   expect_equal(rate_per(c(10, 5), c(100, 0)), c(10, NA))
