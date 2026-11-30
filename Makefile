@@ -3,11 +3,14 @@
 PYTHON ?= python
 NBCONVERT = $(PYTHON) -m nbconvert
 NB_OPTIONS = --to notebook --execute --ExecutePreprocessor.timeout=1200 --ExecutePreprocessor.kernel_name=python3 --inplace
+RSCRIPT ?= Rscript
+QUARTO ?= quarto
 
-.PHONY: all env report stop-analysis check-data test explore preprocess geographic temporal calls-for-service
+.PHONY: all env report stop-analysis check-data test explore preprocess geographic temporal calls-for-service \
+	crime-analysis crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
 
-# Default target
-all: report
+# Default target: run every analysis
+all: report crime-analysis
 
 # Complete police stop analysis pipeline
 stop-analysis: geographic temporal calls-for-service
@@ -16,8 +19,8 @@ stop-analysis: geographic temporal calls-for-service
 check-data:
 	$(PYTHON) -c "from pathlib import Path; files = ['data/raw/Berkeley_PD_Stop_Data_2024-Current.csv', 'data/raw/callsforservice_csv.csv', 'data/raw/tl_2024_us_zcta520/tl_2024_us_zcta520.shp', 'data/raw/tl_2024_us_zcta520/tl_2024_us_zcta520.shx', 'data/raw/tl_2024_us_zcta520/tl_2024_us_zcta520.dbf', 'data/raw/tl_2024_us_zcta520/tl_2024_us_zcta520.prj']; missing = [f for f in files if not Path(f).is_file()]; assert not missing, f'Missing raw files: {missing}'; print('Required raw data files verified.')"
 
-# Run unit tests
-test:
+# Run unit tests (Python and R)
+test: crime-test
 	$(PYTHON) -m pytest tests/test_stop_utils.py -v
 
 # Execute exploratory analysis
@@ -47,3 +50,34 @@ env:
 # Generate the narrative report after completing the analysis
 report: stop-analysis
 	quarto render 02_stops-vs-calls.qmd
+
+# Crime analysis (R / Quarto)
+
+# Complete crime analysis pipeline
+crime-analysis: crime-geographic crime-temporal
+
+# Check the raw crime data is downloaded
+crime-check-data:
+	@test -f data/raw/Berkeley_PD_Cases_2016_to_Current.csv || \
+		(echo "Missing raw file: data/raw/Berkeley_PD_Cases_2016_to_Current.csv" && exit 1)
+	@echo "Crime raw data file verified."
+
+# Run the R unit tests
+crime-test:
+	$(RSCRIPT) -e "testthat::test_dir('tests', stop_on_failure = TRUE)"
+
+# Explore the raw crime data
+crime-explore: crime-check-data crime-test
+	$(QUARTO) render notebooks/05_crime_exploration.qmd
+
+# Clean the crime data and save data/processed/crime_cases_2024_2025.csv
+crime-preprocess: crime-explore
+	$(QUARTO) render notebooks/06_crime_preprocessing.qmd
+
+# Crime RQ1: geographic analysis (uses the stop geographic tables)
+crime-geographic: crime-preprocess
+	$(QUARTO) render notebooks/07_crime_geographic.qmd
+
+# Crime RQ2: temporal analysis (uses the stop temporal tables)
+crime-temporal: crime-preprocess
+	$(QUARTO) render notebooks/08_crime_temporal.qmd
