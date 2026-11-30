@@ -255,3 +255,97 @@ ggsave(file.path(figure_dir, "crime_geographic_correlation.png"),
 **Findings:** Crime is very strongly related to calls geographically (Pearson 0.993, Spearman 0.989), and the points sit almost right on the equal-share line. Crime is also strongly related to stops (Pearson 0.976, Spearman 0.929), but a little less than to calls, mostly because of 94702 and 94720. As a check, the calls vs. stops correlations (0.971 and 0.896) match the numbers in Heejae's stop analysis, so I'm using the same data he did.
 
 So where crime is reported matches where people call for help even more closely than where police make stops.
+
+# Offense Categories by Area
+
+Next I looked at whether different kinds of crime follow calls equally. For each offense category, I computed each ZCTA's share of that category and compared it with the call share.
+
+```{r}
+#| label: category-shares
+category_shares <- crime_geo |>
+  count(offense_category, zcta, name = "cases") |>
+  complete(offense_category, zcta = study_zctas,
+           fill = list(cases = 0)) |>
+  group_by(offense_category) |>
+  mutate(category_share = cases / sum(cases) * 100) |>
+  ungroup() |>
+  left_join(select(geo_comparison, zcta, call_share, stop_share),
+            by = "zcta")
+
+# how closely each category's distribution follows calls and stops
+category_correlations <- category_shares |>
+  group_by(offense_category) |>
+  summarise(
+    cases = sum(cases),
+    pearson_calls = cor(category_share, call_share),
+    spearman_calls = cor(category_share, call_share, method = "spearman"),
+    pearson_stops = cor(category_share, stop_share),
+    spearman_stops = cor(category_share, stop_share, method = "spearman"))
+
+category_correlations |>
+  mutate(across(where(is.double), \(x) round(x, 3))) |>
+  as.data.frame()
+
+write.csv(category_correlations,
+          file.path(table_dir, "crime_geographic_category_correlations.csv"),
+          row.names = FALSE)
+```
+
+```{r}
+#| label: category-composition
+# what share of each ZCTA's crime is property, violent, or other.
+# only ZCTAs with at least 100 cases, since percentages from a
+# handful of cases jump around a lot
+min_cases <- 100
+
+composition <- crime_geo |>
+  count(zcta, offense_category, name = "cases") |>
+  group_by(zcta) |>
+  mutate(total = sum(cases),
+         pct = cases / total * 100) |>
+  ungroup() |>
+  filter(total >= min_cases)
+
+citywide <- crime_geo |>
+  count(offense_category, name = "cases") |>
+  mutate(pct = cases / sum(cases) * 100)
+
+citywide
+
+composition |>
+  select(zcta, offense_category, pct) |>
+  pivot_wider(names_from = offense_category, values_from = pct) |>
+  arrange(desc(Violent)) |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  as.data.frame()
+```
+
+```{r}
+#| label: fig-composition
+#| fig-width: 10
+#| fig-height: 5
+zcta_order <- geo_comparison$zcta[geo_comparison$zcta %in% composition$zcta]
+
+composition_plot <- composition |>
+  mutate(zcta = factor(zcta, levels = zcta_order),
+         offense_category = factor(offense_category,
+                                   levels = c("Property", "Other", "Violent"))) |>
+  ggplot(aes(x = zcta, y = pct, fill = offense_category)) +
+  geom_col() +
+  scale_fill_manual(values = c(Property = "#F0E442", Other = "#56B4E9",
+                               Violent = "#D55E00")) +
+  labs(title = "Types of crime within each ZCTA",
+       subtitle = "ZCTAs with at least 100 cases, ordered by number of cases",
+       x = "ZCTA", y = "Percent of the ZCTA's crime cases",
+       fill = "Offense category") +
+  theme_bw()
+
+composition_plot
+
+ggsave(file.path(figure_dir, "crime_geographic_category_composition.png"),
+       composition_plot, width = 10, height = 5, dpi = 150)
+```
+
+**Findings:** All three offense categories follow calls very closely (Pearson around 0.99 for each), so no single type of crime is driving the match between crime and calls. Violent crime follows stops the most closely (Pearson 0.986, compared with 0.962 for property crime).
+
+The mix of crime is different across areas though. Citywide, 68% of cases are property crimes and 16% are violent. The ZCTAs with the most calls (94704, 94702, and 94703) have a higher share of violent crime (18–19%), while the more residential ZCTAs in the hills (94705, 94707, and 94708) are mostly property crime (76–78%) with only 8–12% violent. So the busiest areas get more of every type of crime, but violent crime is a bit more concentrated there.
