@@ -95,15 +95,21 @@ We used Pearson and Spearman correlations to measure how similar the patterns ar
 
 # Public Demand: Calls for Service
 
-Calls for service are the baseline for the whole project, so this section summarizes what public demand looks like before comparing stops and crime to it. Julio's [calls notebook](notebooks/00_calls_for_service.ipynb) covers complete years from 2021 through 2025:
+The [calls notebook](notebooks/00_calls_for_service.ipynb) uses 2024–2025
+for the monthly, weekday, hourly, and call type comparisons, matching the
+study period for stops and crime. The comparisons across all three datasets
+use public-initiated calls as the measure of recorded demand.
 
-- Berkeley had about 59,500 to 63,100 calls per year, and 74–78% were public-initiated.
-- Total calls peak in the early afternoon and are lowest around 5 AM. The share of calls started by the public is lowest at 7 AM (66%) and highest at 5 AM (89%), so officer-initiated activity makes up more of the morning calls.
-- Friday has the most calls per day and Sunday the fewest.
-- Some call types are almost entirely started by officers, such as traffic stops (99.9%) and security checks (98.6%). This is why the stop and crime comparisons only use public-initiated calls as the measure of demand.
-- Over time, traffic stop calls went up every year, while disturbance and noise calls went down.
+![Call source shares by local hour in Berkeley, 2024–2025.](outputs/figures/calls_hourly_source_shares_2024_2025.png){#fig-calls-hourly-source width=100%}
 
-The same pattern shows up in the 2024–2025 public calls used in the rest of this report: they are lowest at 4–5 AM, highest in the afternoon (peaking at 4 PM), highest on Friday, and lowest on Sunday.
+The hourly chart shows the mix of call sources within each hour. The weekday
+chart shows average daily call volume by source, accounting for the number
+of calendar dates that fell on each weekday.
+
+![Average calls per calendar day by weekday and source, 2024–2025.](outputs/figures/calls_weekday_daily_average_2024_2025.png){#fig-calls-weekday-volume width=100%}
+
+For historical context, the calls notebook also tracks annual patterns from
+2021–2025. Recorded traffic-stop calls increased each year over that period.
 
 # Where: Calls, Stops, and Crime by Area
 
@@ -175,7 +181,7 @@ Overall, where people call for help, where police act, and where crime is report
 - **Many crime times are estimates.** Crime times also measure when the crime happened, while call times measure when the call was made.
 - **ZCTAs are large areas, and ZIP codes aren't exactly ZCTAs.** With 13 areas, a few of them tiny, the results only show broad patterns. Stop coordinates also have limited precision near area boundaries.
 - **The datasets are compared as totals.** Calls, stops, and crime cases aren't linked to each other, so the ratios don't describe what happened after any individual call.
-- **The calls summary covers 2021–2025**, while the stop and crime comparisons use 2024–2025.
+- **Annual calls charts cover 2021–2025 for historical context.** The comparisons across calls, stops, and crime use 2024–2025.
 - **The analysis is descriptive.** It shows where and when these things happen together, not that one causes another.
 
 # Conclusion
