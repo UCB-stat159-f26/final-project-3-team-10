@@ -44,15 +44,11 @@ temporal: preprocess
 calls-for-service: check-data
 	$(NBCONVERT) $(NB_OPTIONS) notebooks/00_calls_for_service.ipynb
 
-# Create the Conda environment, or update it if it already exists
+# Create the Conda environment, or update it if it already exists.
+# conda env update creates the environment when it doesn't exist yet,
+# so this one command works on macOS, Linux, and Windows
 env:
-	@if conda env list | grep -q "^$(ENV_NAME) "; then \
-		echo "Updating existing $(ENV_NAME) environment"; \
-		conda env update -n $(ENV_NAME) -f environment.yml --prune; \
-	else \
-		echo "Creating $(ENV_NAME) environment"; \
-		conda env create -f environment.yml; \
-	fi
+	conda env update -n $(ENV_NAME) -f environment.yml --prune
 
 # Generate the narrative report after completing the analysis
 report: stop-analysis
@@ -69,9 +65,7 @@ crime-report: crime-analysis
 
 # Check the raw crime data is downloaded
 crime-check-data:
-	@test -f data/raw/Berkeley_PD_Cases_2016_to_Current.csv || \
-		(echo "Missing raw file: data/raw/Berkeley_PD_Cases_2016_to_Current.csv" && exit 1)
-	@echo "Crime raw data file verified."
+	$(RSCRIPT) -e "f <- 'data/raw/Berkeley_PD_Cases_2016_to_Current.csv'; if (!file.exists(f)) stop('Missing raw file: ', f); message('Crime raw data file verified.')"
 
 # Run the R unit tests
 crime-test:
@@ -106,4 +100,3 @@ calls-report: calls-for-service
 # Render the main narrative after everything else
 main: report calls-report crime-report combined-figures
 	$(QUARTO) render main.qmd
-	
