@@ -56,3 +56,16 @@ AI was used to help establish the workflow, provide coding and writing assistanc
 The analysis code is retained in notebooks/01_stop_exploration.ipynb, notebooks/02_stop_preprocessing.ipynb, notebooks/03_stop_geographic.ipynb, and notebooks/04_stop_temporal.ipynb.
 
 The generated figures and analytical tables are saved in outputs/figures/ and outputs/tables/. My narrative report is maintained in 02_stops-vs-calls.qmd.
+
+Julio Diaz — Binder setup and troubleshooting (December 1, 2026)
+
+I used ChatGPT to interpret MyBinder build logs and identify a possible
+workaround for a libmamba package-cache error involving zipp. The log
+showed that Binder was downgrading Python to match the exact version in
+environment.yml. ChatGPT suggested allowing any Python 3.13 patch release
+and provided Git commands to test the change on a separate branch.
+
+I also used ChatGPT to distinguish the shareable Binder launch link from
+a temporary JupyterLab session URL and to draft terminal commands for
+adding the clickable Binder badge to README.md and main.qmd. I verified
+that Binder opened the project in JupyterLab.
