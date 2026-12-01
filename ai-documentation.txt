@@ -57,15 +57,41 @@ The analysis code is retained in notebooks/01_stop_exploration.ipynb, notebooks/
 
 The generated figures and analytical tables are saved in outputs/figures/ and outputs/tables/. My narrative report is maintained in 02_stops-vs-calls.qmd.
 
-Julio Diaz — Binder setup and troubleshooting (December 1, 2026)
+Julio Diaz — AI assistance on Project 3
 
-I used ChatGPT to interpret MyBinder build logs and identify a possible
-workaround for a libmamba package-cache error involving zipp. The log
-showed that Binder was downgrading Python to match the exact version in
-environment.yml. ChatGPT suggested allowing any Python 3.13 patch release
-and provided Git commands to test the change on a separate branch.
+Calls-for-service analysis
+I used ChatGPT to draft and revise code and terminal commands for
+notebooks/00_calls_for_service.ipynb. This included grouping calls by
+source, checking for missing values and exact duplicates, and summarizing
+call volume by year, month, weekday, hour, and call type. After team
+feedback, I used it to update the main comparisons to January 2024 through
+December 2025 in Berkeley local time so they aligned with the stop and
+crime analyses. The notebook kept 2021–2025 annual trends for context.
+ChatGPT also helped add PNG and CSV exports under outputs/ so the reports
+could reuse the figures and tables. I ran the updated notebook in DataHub
+and checked that the figure exports were created.
 
-I also used ChatGPT to distinguish the shareable Binder launch link from
-a temporary JupyterLab session URL and to draft terminal commands for
-adding the clickable Binder badge to README.md and main.qmd. I verified
-that Binder opened the project in JupyterLab.
+Reports and repository documentation
+I used ChatGPT to help draft and expand 01_calls-for-service.qmd using the
+notebook's exported summaries and figures. It helped organize the methods,
+findings, and limitations, and revise the wording to describe patterns
+without attributing causes. I also used it to draft updates to the README
+and my contribution statement. I rendered the calls report with Quarto in
+DataHub and used Git commands to confirm the report was on GitHub's main
+branch.
+
+Binder setup and troubleshooting
+I used ChatGPT to read two MyBinder build errors. The first was a
+file-watcher limit. The second occurred when libmamba tried to link zipp
+during environment installation. The build log showed a Python downgrade
+from 3.13.18 to the exact 3.13.15 pin in environment.yml. ChatGPT suggested
+allowing any Python 3.13 patch release and provided commands to test that
+change on a separate branch. We used the commit hash in the build log to
+identify a retry that had still built main with the original pin.
+
+I verified that Binder opened the project in JupyterLab. I also used
+ChatGPT to distinguish the shareable launch URL from the temporary
+JupyterLab session URL and to draft commands for adding the clickable
+Binder badge to README.md and main.qmd. The successful launch verified
+that the environment started. Running every notebook in a fresh Binder
+session is a separate check.
