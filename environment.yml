@@ -6,6 +6,17 @@ channels:
 dependencies:
   - python=3.13.15
   - pip
+  # R and Quarto for the crime analysis
+  - r-base=4.5
+  - r-dplyr
+  - r-tidyr
+  - r-ggplot2
+  - r-lubridate
+  - r-testthat
+  - r-knitr
+  - r-rmarkdown
+  - r-irkernel
+  - quarto
   - pip:
       - pandas==3.1.1
       - numpy==2.5.5

@@ -1,0 +1,245 @@
+---
+title: "Reported Crime and Public Demand in Berkeley"
+subtitle: "Geographic and Temporal Analysis, 2024–2025"
+author: "Brianna Jordan"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(knitr)
+
+# tables saved by the crime notebooks (nothing is recalculated here)
+read_table <- function(name) {
+  read.csv(file.path("outputs", "tables", name), check.names = FALSE,
+           colClasses = c(zcta = "character"))}
+```
+
+# Introduction
+
+The stop analysis compared where and when police make stops with where and when people call for help. This part of the project adds a third piece: reported crime. If calls are a measure of what the public asks for, and stops are a measure of what police do on their own, then reported crime is a measure of what actually ends up being recorded as a crime.
+
+I compared crime cases in Berkeley from January 2024 through December 2025 with the same public-initiated calls for service used in the stop analysis, and with police stops for the geographic part.
+
+## Research Questions
+
+1. Are reported crimes concentrated in the same areas (ZCTAs) as public calls for service and police stops?
+
+2. How does the number of crime cases per 100 public calls vary by hour of day and day of week?
+
+The goal is to describe how these patterns line up, not to explain why or to judge whether policing levels are right.
+
+# Data and Methods
+
+## Data
+
+The crime data is the Berkeley PD Cases 2016 to Current dataset from the Berkeley Police Department Transparency Initiative. I picked it over the Arrests Log because the Arrests Log only covers about the last month and has no locations. More details are in the [Data Sources](data/README.md) and [Data Dictionary](data/data_dictionary.md).
+
+Calls for service and police stops come from the stop analysis tables, so all three measures use the same definitions, the same 13 ZCTAs, and the same time period.
+
+## Preprocessing
+
+The raw Cases file has one row per charge, so I combined the rows into one row per case. I then converted the times from UTC to Berkeley time, kept only cases that happened in 2024–2025, and removed 162 records that aren't crimes (like recovered vehicles and missing person reports).
+
+| Step | Cases |
+|---|---:|
+| Raw rows (charges) | 146,882 |
+| Unique cases, 2016–2026 | 107,305 |
+| Cases that happened in 2024–2025 | 19,572 |
+| After removing non-criminal records | 19,410 |
+
+I also grouped incident types into property (68%), violent (16%), and other (16%) offenses.
+
+## Methods
+
+For the geographic question, I compared each ZCTA's share of crime cases with its share of public calls and police stops, and measured how similar they are using Pearson and Spearman correlations. This is the same approach as the stop analysis.
+
+For the temporal question, I calculated crime cases per 100 public calls by hour, by day of week, and for all 168 hour-day combinations.
+
+One important thing about the crime data is that the times are often estimated. About 33% of crime times are exactly on the hour, compared with about 1.7% if the minutes were real. I ran the temporal analysis again without these times to see how much they matter.
+
+# Geographic Analysis (RQ1)
+
+## Where Crime Is Reported
+
+![Share of crime cases, public calls, and police stops by ZCTA.](outputs/figures/crime_geographic_share_comparison.png){#fig-crime-shares width=100%}
+
+As shown in @fig-crime-shares, crime cases are concentrated in the same ZCTAs as calls and stops. 94704 has the largest share of all three, and the four biggest ZCTAs (94704, 94710, 94703, and 94702) have about 77% of all crime cases.
+
+```{r}
+#| label: tbl-geo
+#| tbl-cap: "Crime, call, and stop shares by ZCTA (%)"
+geo <- read_table("crime_geographic_comparison.csv")
+
+kable(
+  data.frame(ZCTA = geo$zcta,
+             `Crime cases` = format(geo$crime_cases, big.mark = ","),
+             `Crime share` = round(geo$crime_share, 2),
+             `Call share` = round(geo$call_share, 2),
+             `Stop share` = round(geo$stop_share, 2),
+             check.names = FALSE),
+  align = "lrrrr"
+)
+```
+
+## Differences Between Crime, Calls, and Stops
+
+![Difference between each ZCTA's crime share and its call and stop shares.](outputs/figures/crime_geographic_share_gap.png){#fig-crime-gaps width=100%}
+
+Crime and call shares are very close. Every ZCTA is within about 2.5 percentage points, with the biggest differences in 94710 (+2.4) and 94703 (−2.5).
+
+The differences with stops are bigger (@fig-crime-gaps). 94702 has 20.1% of stops but 15.3% of crime cases, and 94720 (the UC campus) has 2.9% of stops but almost no BPD crime cases or calls. The more residential ZCTAs in the hills (94705, 94709, 94708, and 94707) have a bigger share of crime than of stops.
+
+## Correlations
+
+```{r}
+#| label: tbl-geo-cor
+#| tbl-cap: "Correlations between ZCTA shares (13 ZCTAs)"
+cors <- read_table("crime_geographic_correlations.csv")
+
+kable(
+  data.frame(Comparison = cors$comparison,
+             Pearson = round(cors$pearson, 3),
+             Spearman = round(cors$spearman, 3)),
+  align = "lrr")
+```
+
+![Crime share compared with call share and stop share. The dashed line shows equal shares.](outputs/figures/crime_geographic_correlation.png){#fig-crime-cor width=100%}
+
+Crime is almost perfectly lined up with calls, and the points in @fig-crime-cor sit right on the equal-share line. Crime is also strongly related to stops, but a little less. The calls vs. stops correlations match the stop analysis exactly, which confirms that both parts use the same data.
+
+## Types of Crime
+
+![Mix of property, violent, and other crime within each ZCTA with at least 100 cases.](outputs/figures/crime_geographic_category_composition.png){#fig-crime-mix width=100%}
+
+Property, violent, and other crime each follow calls very closely (Pearson around 0.99 for each), so the result isn't driven by one type of crime. But the mix of crime is different across areas (@fig-crime-mix). The busiest ZCTAs (94704, 94702, and 94703) have a higher share of violent crime (18–19%) than the city overall (16%), while the hill areas (94705, 94707, and 94708) are mostly property crime (76–78%).
+
+## Answer to Research Question 1
+
+Reported crime is concentrated in the same areas as public calls, almost exactly, and in mostly the same areas as police stops. The main differences from stops are 94702 and the UC campus, which have more stops than their share of crime, and the residential hill areas, which have more crime than their share of stops.
+
+# Temporal Analysis (RQ2)
+
+## Crime Cases per 100 Public Calls by Hour
+
+Overall there are about 21.7 crime cases per 100 public calls.
+
+![Share of crime cases and public calls by hour.](outputs/figures/crime_temporal_hourly_distribution.png){#fig-hourly-share width=100%}
+
+![Crime cases per 100 public calls by hour. The dashed line is the overall ratio.](outputs/figures/crime_temporal_hourly_ratio.png){#fig-hourly-ratio width=100%}
+
+Crime and calls follow a similar daily pattern (@fig-hourly-share), but the ratio still changes a lot by hour (@fig-hourly-ratio):
+
+- The highest ratios are at midnight (47.8) and noon (26.5), but these are the hours where estimated times pile up (see the sensitivity analysis).
+- Other than those, the ratio is highest in the evening, 5–9 PM (24–25) and the early morning, 3–5 AM.
+- The lowest ratios are in the morning, 7–11 AM (14–17), when people make a lot of calls compared to how much crime is reported.
+
+## Day of Week
+
+![Crime cases per 100 public calls by day of week.](outputs/figures/crime_temporal_weekday_ratio.png){#fig-weekday width=90%}
+
+```{r}
+#| label: tbl-day-type
+#| tbl-cap: "Weekday vs. weekend"
+day_type <- read_table("crime_temporal_day_type.csv")
+
+kable(
+  data.frame(`Day type` = day_type$day_type,
+             `Crime cases` = format(day_type$crime_cases, big.mark = ","),
+             `Public calls` = format(day_type$public_calls, big.mark = ","),
+             `Crimes per 100 calls` = round(day_type$crimes_per_100_calls, 2),
+             check.names = FALSE),
+  align = "lrrr")
+```
+
+Day of the week matters much less than hour (@fig-weekday). The ratio is highest on Monday (22.8) and lowest on Saturday (19.8), and weekdays are a little higher than weekends. This is the same direction as the stop ratio, but a smaller difference.
+
+## Hour and Day Together
+
+![Crime cases per 100 public calls for each hour and day.](outputs/figures/crime_temporal_ratio_heatmap.png){#fig-heatmap width=100%}
+
+Every hour-day combination has at least 171 calls and 33 crime cases. The heatmap (@fig-heatmap) shows the midnight spike on every day and the low morning ratios on both weekdays and weekends, so the hourly pattern is pretty much the same all week.
+
+## Answer to Research Question 2
+
+Compared with how much people call for help, more crime is reported in the evening and early morning, and less in the morning. The day of the week makes only a small difference, with weekdays slightly higher than weekends.
+
+# Sensitivity Analysis
+
+## Geographic
+
+```{r}
+#| label: tbl-geo-sens
+#| tbl-cap: "Correlation of crime shares with call and stop shares under different scenarios"
+sens <- read_table("crime_geographic_sensitivity.csv")
+
+kable(
+  data.frame(Scenario = sens$scenario,
+             ZCTAs = sens$zctas,
+             `Calls (Pearson)` = round(sens$pearson_calls, 3),
+             `Calls (Spearman)` = round(sens$spearman_calls, 3),
+             `Stops (Pearson)` = round(sens$pearson_stops, 3),
+             `Stops (Spearman)` = round(sens$spearman_stops, 3),
+             check.names = FALSE),
+  align = "lrrrrr")
+```
+
+The geographic results barely change when the UC campus or the small ZCTAs are dropped, or when each year is used on its own. The relationship with stops gets stronger without the campus, which makes sense since the campus has many stops but almost no BPD crime or calls.
+
+## Estimated Crime Times
+
+![Hourly ratio relative to its overall average, using all crime times and only exact times.](outputs/figures/crime_temporal_estimated_time_sensitivity.png){#fig-exact width=100%}
+
+Using only the 67% of crimes with exact times, the midnight spike drops from 2.2 times the average ratio to 1.15, and noon becomes about average (@fig-exact). So those spikes come mostly from estimated times. The rest of the pattern stays similar (correlation 0.91 without midnight and noon), with high ratios in the evening and early morning and low ratios in the morning.
+
+## 2024 vs. 2025
+
+![Hourly crime-to-call ratio in 2024 and 2025.](outputs/figures/crime_temporal_yearly_sensitivity.png){#fig-yearly width=100%}
+
+The overall ratio was 22.6 in 2024 and 20.7 in 2025, but the hourly pattern is very similar in both years (Pearson 0.951, Spearman 0.849), as shown in @fig-yearly.
+
+# Limitations
+
+- **Crime times are often estimated**, which creates the midnight and noon spikes. Crimes with exact times might also be different from other crimes, so the sensitivity check doesn't completely fix this.
+- **Crime and call times measure different things.** Crime times are when the crime happened, and call times are when someone called.
+- **ZIP codes are large areas.** With 13 ZCTAs, a few of them tiny, this only shows broad patterns. ZIP codes and ZCTAs also aren't exactly the same.
+- **Reported crime isn't all crime.** Crimes only show up if someone reports them, and areas where people call more might also report more crime.
+- **The ratios compare totals.** Crime cases and calls aren't matched to each other, so the ratio isn't the share of calls that are about crimes.
+- **The analysis is descriptive.** It shows that these things happen in the same places and times, not that one causes the other.
+
+# Conclusion
+
+For Research Question 1, reported crime in Berkeley is concentrated in almost exactly the same ZCTAs as public calls for service (Pearson 0.993), and in mostly the same ZCTAs as police stops (Pearson 0.976). Stops are relatively more concentrated in 94702 and on the UC campus, while the residential hill areas have relatively more crime than stops.
+
+For Research Question 2, there are about 21.7 crime cases per 100 public calls, with higher ratios in the evening and early morning and lower ratios in the morning. Day of week makes a much smaller difference.
+
+Together with the stop analysis, this suggests that where people call for help and where crime is reported line up very closely, while where police make stops follows the same general pattern but with some clear differences by area and time of day.
+
+# References and Reproducibility
+
+## Data Sources
+
+- Berkeley Police Department. *Berkeley PD Cases 2016 to Current.* Berkeley Police Department Transparency Initiative.
+- Berkeley Police Department. *Calls for Service* and *Berkeley PD Stop Data (2024–Current)*, through the stop analysis tables.
+
+The data was accessed through the [Berkeley Police Department Transparency Initiative](https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/search).
+
+## Reproducibility
+
+The crime analysis was done in R, and the notebooks are:
+
+- [Data Exploration](notebooks/05_crime_exploration.qmd)
+- [Data Preprocessing](notebooks/06_crime_preprocessing.qmd)
+- [Geographic Analysis (RQ1)](notebooks/07_crime_geographic.qmd)
+- [Temporal Analysis (RQ2)](notebooks/08_crime_temporal.qmd)
+
+The functions are in `src/crime_utils.R` and tested in `tests/test_crime_utils.R`. Running `make crime-analysis` reruns the whole crime analysis. All figures and tables in this report are made by the notebooks and saved in `outputs/`.
