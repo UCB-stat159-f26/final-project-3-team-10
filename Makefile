@@ -8,7 +8,7 @@ QUARTO ?= quarto
 ENV_NAME = bpd-analysis
 
 .PHONY: all env report stop-analysis check-data test explore preprocess geographic temporal calls-for-service \
-	combined-figures main calls-report crime-analysis crime-report crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
+	combined-figures main website calls-report crime-analysis crime-report crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
 
 # Default target: run every analysis and render all reports
 all: main
@@ -100,3 +100,8 @@ calls-report: calls-for-service
 # Render the main narrative after everything else
 main: report calls-report crime-report combined-figures
 	$(QUARTO) render main.qmd
+# Website
+
+# Render the project website into _site/ (uses the saved results in _freeze/)
+website:
+	$(QUARTO) render
