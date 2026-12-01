@@ -1,7 +1,7 @@
 # Where People Call for Help vs. Where Police Act
 
-STAT 159 — Final Project 3  
-UC Berkeley, Fall 2026  
+STAT 159 — Final Project 3\
+UC Berkeley, Fall 2026\
 Team 10 (Julio Diaz, Heejae Lee, Brianna Jordan)
 
 ## Project Overview
@@ -10,16 +10,16 @@ This project examines the relationship between public demand for police services
 
 The project uses three primary datasets from the Berkeley Police Department Transparency Initiative:
 
-- Calls for Service
-- Police Stop Data
-- Crime Data
+-   Calls for Service
+-   Police Stop Data
+-   Crime Data
 
 Supplementary geographic boundaries from the U.S. Census Bureau are used to facilitate spatial comparisons.
 
-The motivation is to see how three different measures line up across Berkeley: where and when people **call for help** (calls for service), where and when police **act on their own** (proactive stops), and where and when **crime is reported** (crime cases). Each team member led one part:
+The motivation is to see how three different measures line up across Berkeley: where and when people call for help (calls for service), where and when police act on their own (proactive stops), and where and when crime is reported (crime cases). Each team member led one part:
 
 | Component | Contributor | Language | Narrative report |
-|---|---|---|---|
+|------------------|------------------|------------------|------------------|
 | Calls for service | Julio Diaz | Python | – |
 | Police stops vs. calls | Heejae Lee | Python | [02_stops-vs-calls.qmd](02_stops-vs-calls.qmd) |
 | Crime vs. calls and stops | Brianna Jordan | R | [03_crime-vs-calls.qmd](03_crime-vs-calls.qmd) |
@@ -36,8 +36,8 @@ All parts use the same study period (January 2024 through December 2025), the sa
 
 ### Research Questions
 
-1. How does the geographic distribution of police stops compare with the distribution of calls for service across Berkeley?
-2. How does the ratio of officer-initiated stops to calls for service vary by hour of day and day of week?
+1.  How does the geographic distribution of police stops compare with the distribution of calls for service across Berkeley?
+2.  How does the ratio of officer-initiated stops to calls for service vary by hour of day and day of week?
 
 The current analysis covers January 2024 through December 2025.
 
@@ -51,15 +51,15 @@ Stops not associated with calls for service are used as a proxy for proactive po
 
 ### Research Questions
 
-1. Are reported crimes concentrated in the same areas (ZCTAs) as public calls for service and police stops?
-2. How does the number of crime cases per 100 public calls vary by hour of day and day of week?
+1.  Are reported crimes concentrated in the same areas (ZCTAs) as public calls for service and police stops?
+2.  How does the number of crime cases per 100 public calls vary by hour of day and day of week?
 
 The crime analysis uses the Berkeley PD Cases (2016 to Current) dataset, limited to cases that occurred from January 2024 through December 2025. The raw data has one row per charge, so charges are combined into one row per case, and non-criminal records are removed, leaving 19,410 crime cases. Call and stop counts come from the tables saved by the stop analysis, so all three measures are directly comparable.
 
 ## Repository Structure
 
 | Path | Description |
-|---|---|
+|------------------------------------|------------------------------------|
 | data/README.md | Data sources and acquisition instructions |
 | data/data_dictionary.md | Variable definitions and preprocessing decisions |
 | data/raw/ | Original datasets |
@@ -81,6 +81,8 @@ The crime analysis uses the Berkeley PD Cases (2016 to Current) dataset, limited
 | notebooks/08_crime_temporal.qmd | Crime temporal analysis (crime RQ2) |
 | src/crime_utils.R | Reusable R functions |
 | tests/test_crime_utils.R | R unit tests |
+| notebooks/09_combined_figures.qmd | Combined figures for the main report |
+| main.qmd | Main narrative report for the whole project |
 | 02_stops-vs-calls.qmd | Police stop narrative report |
 | 03_crime-vs-calls.qmd | Crime narrative report |
 | ai-documentation.txt | AI usage documentation |
@@ -107,8 +109,10 @@ Conda, GNU Make, and Quarto must be installed and available in the system PATH.
 
 Run the following commands from the project root:
 
-    make env
-    conda activate bpd-analysis
+```         
+make env
+conda activate bpd-analysis
+```
 
 `make env` creates the `bpd-analysis` environment, or updates it if it already exists.
 
@@ -120,9 +124,11 @@ The Conda environment specification is provided for portability, but recreation 
 
 Run the following commands from the project root:
 
-    python -m ipykernel install --sys-prefix --name python3
-    make check-data
-    make test
+```         
+python -m ipykernel install --sys-prefix --name python3
+make check-data
+make test
+```
 
 GNU Make must be available in the system PATH.
 
@@ -130,19 +136,23 @@ GNU Make must be available in the system PATH.
 
 To run everything:
 
-    make all
+```         
+make all
+```
 
 To run one part at a time:
 
-    make stop-analysis
-    make crime-analysis
+```         
+make stop-analysis
+make crime-analysis
+```
 
 For the stop analysis, the Makefile checks the required raw datasets, runs unit tests, executes the exploration and preprocessing notebooks, performs both geographic and temporal analyses, and runs the calls-for-service analysis.
 
 Individual targets are also available:
 
 | Command | Purpose |
-|---|---|
+|------------------------------------|------------------------------------|
 | make check-data | Verify required raw files |
 | make test | Run unit tests |
 | make explore | Execute exploratory analysis |
@@ -160,7 +170,9 @@ Individual targets are also available:
 | make crime-report | Execute the crime analysis and render the crime report |
 | make env | Create or update the Conda environment |
 | make report | Execute the stop analysis and render its Quarto report |
-| make all | Run all analyses and render both reports |
+| make combined-figures | Make the combined calls, stops, and crime figures |
+| make main | Run everything and render the main report |
+| make all | Run all analyses and render all reports (same as make main) |
 
 `make test` runs both the Python and R unit tests. The crime notebooks only need the raw crime file, since they read the call and stop counts from the tables saved by the stop analysis.
 
@@ -168,26 +180,24 @@ None of the analyses use random numbers, so no random seeds are needed.
 
 The full pipeline, including report generation, was successfully tested in the development environment with all 13 unit tests passing and an exit code of zero.
 
-
 ### 5. Generated Outputs
 
 The police stop analysis generates:
 
-- Two processed datasets
-- Six geographic figures
-- Five geographic analytical tables
-- Eight temporal figures
-- Nine temporal analytical tables
+-   Two processed datasets
+-   Six geographic figures
+-   Five geographic analytical tables
+-   Eight temporal figures
+-   Nine temporal analytical tables
 
 Figures and tables are stored separately from the analysis notebooks to support a report focused on results and interpretation.
 
 ## Research Question and Analysis Guide
 
 | Research Question | Analysis Notebook | Final Answer |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | RQ1: Geographic distribution of police stops and calls for service | [Notebook 03](notebooks/03_stop_geographic.ipynb) | Section 13: Final Findings and Limitations |
 | RQ2: Temporal variation in stop-to-call ratios | [Notebook 04](notebooks/04_stop_temporal.ipynb) | Section 9: Final Findings and Limitations |
-
 | Crime RQ1: Geographic distribution of crime, calls, and stops | [Notebook 07](notebooks/07_crime_geographic.qmd) | Section: Answer to Research Question 1 |
 | Crime RQ2: Crime cases per 100 public calls by hour and day | [Notebook 08](notebooks/08_crime_temporal.qmd) | Section: Answer to Research Question 2 |
 
@@ -205,8 +215,8 @@ The main findings will also be presented in the final report without displaying 
 
 Police stops and public-initiated calls exhibit a strong geographic association across 13 ZCTAs.
 
-- Pearson correlation: 0.9711
-- Spearman correlation: 0.8956
+-   Pearson correlation: 0.9711
+-   Spearman correlation: 0.8956
 
 The overall association remains strong under the examined sensitivity scenarios, although individual geographic shares are sensitive to boundary uncertainty.
 
@@ -214,10 +224,10 @@ The overall association remains strong under the examined sensitivity scenarios,
 
 The overall ratio is approximately 7.38 proactive stops per 100 public-initiated calls.
 
-- Highest hourly ratio: 11 PM (10.54)
-- Lowest hourly ratio: 6 AM (2.16)
-- Weekday ratio: 7.96
-- Weekend ratio: 5.84
+-   Highest hourly ratio: 11 PM (10.54)
+-   Lowest hourly ratio: 6 AM (2.16)
+-   Weekday ratio: 7.96
+-   Weekend ratio: 5.84
 
 Sensitivity analyses indicate that the general hourly patterns are reasonably consistent across years and alternative denominator definitions.
 
@@ -225,8 +235,8 @@ Sensitivity analyses indicate that the general hourly patterns are reasonably co
 
 Crime cases are concentrated in almost the same ZCTAs as public calls, and in mostly the same ZCTAs as police stops.
 
-- Crime vs. public calls: Pearson 0.993, Spearman 0.989
-- Crime vs. police stops: Pearson 0.976, Spearman 0.929
+-   Crime vs. public calls: Pearson 0.993, Spearman 0.989
+-   Crime vs. police stops: Pearson 0.976, Spearman 0.929
 
 There are about 21.7 crime cases per 100 public calls. The ratio is higher in the evening (5–9 PM) and early morning, and lower in the morning (7–11 AM). Weekdays (22.2) are slightly higher than weekends (20.2). The spikes at midnight and noon mostly come from crime times that were estimated and recorded on the hour. The results hold up without the UC campus, without small ZCTAs, without estimated times, and in each year separately.
 
@@ -246,14 +256,14 @@ Code is licensed under the BSD 3-Clause License, text and figures under CC BY 4.
 
 ## Limitations
 
-- Proactive police activity is measured using an analytical proxy.
-- Original police stop timestamps are assumed to represent local time.
-- Police stop coordinates have limited spatial precision.
-- ZIP codes and Census ZCTAs are not identical.
-- Stop-to-call ratios do not represent individual police response probabilities.
-- Crime occurrence times are often estimated, and they measure when a crime happened rather than when it was reported.
-- Reported crime only includes crimes that were reported to BPD.
-- Observed associations do not establish causation.
+-   Proactive police activity is measured using an analytical proxy.
+-   Original police stop timestamps are assumed to represent local time.
+-   Police stop coordinates have limited spatial precision.
+-   ZIP codes and Census ZCTAs are not identical.
+-   Stop-to-call ratios do not represent individual police response probabilities.
+-   Crime occurrence times are often estimated, and they measure when a crime happened rather than when it was reported.
+-   Reported crime only includes crimes that were reported to BPD.
+-   Observed associations do not establish causation.
 
 ## Team Contributions and Reflections
 
