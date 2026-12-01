@@ -5,9 +5,7 @@ Each team member used AI tools on their own part of the project. The
 sections below describe how each of us used them and what we checked
 ourselves.
 
-======================================================================
-1. Heejae Lee — Police Stop Analysis
-======================================================================
+Heejae Lee — Police Stop Analysis
 Tool: OpenAI ChatGPT (GPT-6.2)
 Dates: November 26–28, 2026
 
@@ -62,9 +60,7 @@ The analysis code is retained in notebooks/01_stop_exploration.ipynb, notebooks/
 
 The generated figures and analytical tables are saved in outputs/figures/ and outputs/tables/. My narrative report is maintained in 02_stops-vs-calls.qmd.
 
-======================================================================
-2. Julio Diaz — Calls for Service Analysis
-======================================================================
+Julio Diaz — Calls for Service Analysis
 Tool: ChatGPT
 
 Calls-for-service analysis
@@ -104,9 +100,7 @@ Binder badge to README.md and main.qmd. The successful launch verified
 that the environment started. Running every notebook in a fresh Binder
 session is a separate check.
 
-======================================================================
-3. Brianna Jordan — Crime Analysis, Main Report, and Website
-======================================================================
+Brianna Jordan — Crime Analysis, Main Report, and Website
 Tool: Claude (Anthropic), Claude Opus 5.5
 Dates: November 29 – December 1, 2026
 
