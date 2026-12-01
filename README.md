@@ -189,6 +189,7 @@ Individual targets are also available:
 | make calls-report | Run the calls analysis and render the calls report |
 | make combined-figures | Make the combined calls, stops, and crime figures |
 | make main | Run everything and render the main report |
+| make website | Render the project website into _site/ |
 | make all | Run all analyses and render all reports (same as make main) |
 
 `make test` runs both the Python and R unit tests. The crime notebooks only need the raw crime file, since they read the call and stop counts from the tables saved by the stop analysis.

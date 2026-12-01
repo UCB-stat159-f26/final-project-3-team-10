@@ -1,0 +1,86 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - main.qmd
+    - 01_calls-for-service.qmd
+    - 02_stops-vs-calls.qmd
+    - 03_crime-vs-calls.qmd
+    - notebooks/00_calls_for_service.ipynb
+    - notebooks/01_stop_exploration.ipynb
+    - notebooks/02_stop_preprocessing.ipynb
+    - notebooks/03_stop_geographic.ipynb
+    - notebooks/04_stop_temporal.ipynb
+    - notebooks/05_crime_exploration.qmd
+    - notebooks/06_crime_preprocessing.qmd
+    - notebooks/07_crime_geographic.qmd
+    - notebooks/08_crime_temporal.qmd
+    - notebooks/09_combined_figures.qmd
+    - data/README.md
+    - data/data_dictionary.md
+    - contributions.qmd
+
+website:
+  title: "Where People Call for Help vs. Where Police Act"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: main.qmd
+        text: Main Report
+      - text: Reports
+        menu:
+          - href: 01_calls-for-service.qmd
+            text: Calls for Service
+          - href: 02_stops-vs-calls.qmd
+            text: Police Stops
+          - href: 03_crime-vs-calls.qmd
+            text: Reported Crime
+      - text: Notebooks
+        menu:
+          - text: "Calls for Service"
+          - href: notebooks/00_calls_for_service.ipynb
+            text: "00 Calls for Service"
+          - text: "---"
+          - text: "Police Stops"
+          - href: notebooks/01_stop_exploration.ipynb
+            text: "01 Stop Exploration"
+          - href: notebooks/02_stop_preprocessing.ipynb
+            text: "02 Stop Preprocessing"
+          - href: notebooks/03_stop_geographic.ipynb
+            text: "03 Stop Geographic"
+          - href: notebooks/04_stop_temporal.ipynb
+            text: "04 Stop Temporal"
+          - text: "---"
+          - text: "Reported Crime"
+          - href: notebooks/05_crime_exploration.qmd
+            text: "05 Crime Exploration"
+          - href: notebooks/06_crime_preprocessing.qmd
+            text: "06 Crime Preprocessing"
+          - href: notebooks/07_crime_geographic.qmd
+            text: "07 Crime Geographic"
+          - href: notebooks/08_crime_temporal.qmd
+            text: "08 Crime Temporal"
+          - text: "---"
+          - href: notebooks/09_combined_figures.qmd
+            text: "09 Combined Figures"
+      - text: Data
+        menu:
+          - href: data/README.md
+            text: Data Sources
+          - href: data/data_dictionary.md
+            text: Codebook
+      - href: contributions.qmd
+        text: Contributions
+    right:
+      - icon: github
+        href: https://github.com/UCB-stat159-f26/final-project-3-team-10
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+
+execute:
+  freeze: auto

@@ -17,7 +17,6 @@ venv/
 
 # Quarto temporary files
 .quarto/
-_freeze/
 
 # Operating system files
 .DS_Store
@@ -32,3 +31,9 @@ notebooks/*_files/
 # Rendered reports at the top level (rebuilt by make)
 /*.html
 /*_files/
+
+# Rendered website (published to the gh-pages branch)
+/_site/
+/.quarto/
+
+**/*.quarto_ipynb

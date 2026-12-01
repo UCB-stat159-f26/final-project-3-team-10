@@ -1,0 +1,38 @@
+---
+title: "Where People Call for Help vs. Where Police Act"
+subtitle: "Calls for Service, Police Stops, and Reported Crime in Berkeley, 2024–2025"
+author: "Julio Diaz, Heejae Lee, and Brianna Jordan"
+toc: false
+---
+
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-3-team-10/main)
+
+This project compares three measures of public safety in Berkeley using data from the [Berkeley Police Department Transparency Initiative](https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/):
+
+- **Public demand:** calls for service made by the public
+- **Proactive police activity:** police stops that weren't connected to a call
+- **Reported crime:** crime cases recorded by BPD
+
+We look at where and when each one happens in 2024 and 2025, and how closely they line up.
+
+## Start here
+
+**[Read the main report →](main.qmd)**
+
+The main report brings all three parts together. Each part also has its own report with more detail:
+
+| Part | Report | Notebooks |
+|---|---|---|
+| Calls for service (Julio Diaz) | [Calls report](01_calls-for-service.qmd) | [00](notebooks/00_calls_for_service.ipynb) |
+| Police stops (Heejae Lee) | [Stop report](02_stops-vs-calls.qmd) | [01](notebooks/01_stop_exploration.ipynb), [02](notebooks/02_stop_preprocessing.ipynb), [03](notebooks/03_stop_geographic.ipynb), [04](notebooks/04_stop_temporal.ipynb) |
+| Reported crime (Brianna Jordan) | [Crime report](03_crime-vs-calls.qmd) | [05](notebooks/05_crime_exploration.qmd), [06](notebooks/06_crime_preprocessing.qmd), [07](notebooks/07_crime_geographic.qmd), [08](notebooks/08_crime_temporal.qmd) |
+| Combined figures | | [09](notebooks/09_combined_figures.qmd) |
+
+## Main findings
+
+- **Where:** Public calls, police stops, and reported crime are concentrated in the same parts of Berkeley, especially around downtown and south of campus. Crime follows calls almost exactly, and stops follow them closely, with a few differences (more stops in 94702 and on the UC campus, fewer in the residential hills).
+- **When:** Relative to public calls, proactive stops are highest in the morning and late at night, while reported crime is highest in the early morning and evening.
+
+## Reproduce it
+
+The code, data documentation, and instructions are on [GitHub](https://github.com/UCB-stat159-f26/final-project-3-team-10). See the README for how to set up the environment and run `make all`. Our [contributions and reflections](contributions.qmd) describe who did what.
