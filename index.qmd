@@ -5,6 +5,8 @@ author: "Julio Diaz, Heejae Lee, and Brianna Jordan"
 toc: false
 ---
 
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-3-team-10/main)
+
 This project compares three measures of public safety in Berkeley using data from the [Berkeley Police Department Transparency Initiative](https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/):
 
 - **Public demand:** calls for service made by the public
@@ -34,7 +36,3 @@ The main report brings all three parts together. Each part also has its own repo
 ## Reproduce it
 
 The code, data documentation, and instructions are on [GitHub](https://github.com/UCB-stat159-f26/final-project-3-team-10). See the README for how to set up the environment and run `make all`. Our [contributions and reflections](contributions.qmd) describe who did what.
-
-You can also run the notebooks in your browser with Binder:
-
-[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-3-team-10/main)
