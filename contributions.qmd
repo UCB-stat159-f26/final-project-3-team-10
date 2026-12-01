@@ -59,3 +59,33 @@ I was responsible for the Berkeley calls-for-service component of the project. M
 ## Individual Reflection
 
 This analysis taught me to give counts the right context before comparing them. For example, I used complete years for the monthly, weekday, and hourly comparisons, and treated 2026 as partial when looking at annual totals. I also learned to describe patterns in the data without claiming they explain why calls occurred.
+
+# Brianna Jordan — Crime Data Analysis
+
+## Individual Contributions
+
+I was responsible for the crime component of the project, which I did in R. My research questions were:
+
+- Whether reported crimes are concentrated in the same areas as public calls and police stops.
+- How crime cases per 100 public calls vary by hour of day and day of week.
+
+My contributions included:
+
+- Choosing the crime dataset (Berkeley PD Cases) after checking that the Arrests Log only covers about a month and has no locations.
+- Exploring the crime data and finding that each row is a charge, not a case, and that about a third of crime times are estimated.
+- Cleaning the data into one row per case for 2024–2025 and grouping incident types into property, violent, and other offenses.
+- Comparing crime with calls and stops by ZCTA (shares, gaps, correlations, and offense types).
+- Comparing crime with calls by hour, day of week, and hour-by-day.
+- Sensitivity checks for the UC campus, small ZCTAs, estimated times, and each year separately.
+- Writing seven R functions and 19 unit tests.
+- Writing the crime narrative report and the crime sections of the data README, data dictionary, and project README.
+- Adding the crime targets and the environment update to the Makefile, the R packages to `environment.yml`, and the LICENSE.
+- Working in separate branches for each part, with issues and pull requests reviewed by a teammate.
+
+## Individual Reflection
+
+One thing I learned is how much you have to look at the data before trusting it. At first I expected to use the arrests data, but once I looked at it, it only had about a month of records and no locations, so it couldn't answer my questions. The crime cases data also had problems I wouldn't have noticed without exploring it first, like each row being a charge instead of a case and a lot of times being recorded exactly on the hour. The midnight spike in my temporal results looked like a real finding at first, but the sensitivity check showed it was mostly from estimated times.
+
+The most confusing part for me was working in a repo that my teammates had already set up. I had to figure out how to clone it, get RStudio pointed at the right folder, and make my R work fit alongside their Python code. Using the same 13 ZCTAs and reading the call and stop counts from Heejae's saved tables made my results directly comparable to his, and it showed me why saving intermediate results is useful.
+
+This was also the first project where I used separate branches with issues and pull requests instead of committing everything to one place. Having teammates review each part before it was merged made it easier to keep track of what was done. If I did it again, I would start on the Makefile and environment earlier instead of at the end, since that's what makes everything reproducible for someone else.
