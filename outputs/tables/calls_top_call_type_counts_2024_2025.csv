@@ -1,0 +1,13 @@
+Call_Type,Public-initiated,Officer-initiated,Unclassified
+CFS SEC - Security Check,141,13207,3
+CFS 415 - Disturbance,10277,87,1
+CFS T - Traffic Stop,5,8069,0
+CFS 1033A - Audible Alarm,7537,8,0
+CFS 1042 - Welfare Check,5957,138,1
+CFS W911 - Wireless 911,5319,0,1
+CFS 484 - Theft,4611,332,0
+CFS 415E - Noise Disturbance,4158,16,0
+CFS PRKVIO - Parking Violation,1871,2163,1
+CFS ADVICE - Advice,3612,84,4
+CFS AID - Aid to Citizen,2986,587,4
+CFS SUSCIR - Susp. Circ.,3313,244,0

@@ -1,0 +1,13 @@
+Call_Type,Public-initiated,Officer-initiated,Unclassified
+CFS SEC - Security Check,1.1,98.9,0.0
+CFS 415 - Disturbance,99.2,0.8,0.0
+CFS T - Traffic Stop,0.1,99.9,0.0
+CFS 1033A - Audible Alarm,99.9,0.1,0.0
+CFS 1042 - Welfare Check,97.7,2.3,0.0
+CFS W911 - Wireless 911,100.0,0.0,0.0
+CFS 484 - Theft,93.3,6.7,0.0
+CFS 415E - Noise Disturbance,99.6,0.4,0.0
+CFS PRKVIO - Parking Violation,46.4,53.6,0.0
+CFS ADVICE - Advice,97.6,2.3,0.1
+CFS AID - Aid to Citizen,83.5,16.4,0.1
+CFS SUSCIR - Susp. Circ.,93.1,6.9,0.0
