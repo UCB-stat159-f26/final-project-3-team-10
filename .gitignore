@@ -28,3 +28,7 @@ Thumbs.db
 # Rendered Quarto notebook outputs (rebuilt by make)
 notebooks/*.html
 notebooks/*_files/
+
+# Rendered reports at the top level (rebuilt by make)
+/*.html
+/*_files/
