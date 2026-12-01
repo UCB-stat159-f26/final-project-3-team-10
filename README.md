@@ -74,7 +74,7 @@ The crime analysis uses the Berkeley PD Cases (2016 to Current) dataset, limited
 | outputs/tables/ | Generated analytical tables |
 | environment.yml | Conda environment specification (Python and R) |
 | Makefile | Automated analysis pipeline |
-| notebooks/04_calls_for_service.ipynb | Calls for service analysis |
+| notebooks/00_calls_for_service.ipynb | Calls for service analysis |
 | notebooks/05_crime_exploration.qmd | Crime data exploration |
 | notebooks/06_crime_preprocessing.qmd | Crime data cleaning and validation |
 | notebooks/07_crime_geographic.qmd | Crime geographic analysis (crime RQ1) |
@@ -271,7 +271,7 @@ Additional team contributions will be incorporated before final submission.
 
 ### Calls for Service Analysis - Julio Diaz
 
-I developed `notebooks/04_calls_for_service.ipynb`, which checks the call data and analyzes Berkeley calls for service by source, year, month, weekday, local hour, and call type. The notebook includes summary tables, visualizations, and written interpretations. It can be run with `make calls-for-service` and is included in the full analysis pipeline.
+I developed `notebooks/00_calls_for_service.ipynb`, which checks the call data and analyzes Berkeley calls for service by source, year, month, weekday, local hour, and call type. The notebook includes summary tables, visualizations, and written interpretations. It can be run with `make calls-for-service` and is included in the full analysis pipeline.
 
 This analysis helped me practice checking data quality and choosing fair comparisons, such as using complete years when comparing monthly patterns. I also learned to describe patterns in the data without treating them as explanations for why calls occurred.
 
