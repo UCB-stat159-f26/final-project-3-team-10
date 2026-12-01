@@ -42,7 +42,7 @@ temporal: preprocess
 
 # Run the Berkeley calls-for-service analysis
 calls-for-service: check-data
-	$(NBCONVERT) $(NB_OPTIONS) notebooks/04_calls_for_service.ipynb
+	$(NBCONVERT) $(NB_OPTIONS) notebooks/00_calls_for_service.ipynb
 
 # Create the Conda environment, or update it if it already exists
 env:
