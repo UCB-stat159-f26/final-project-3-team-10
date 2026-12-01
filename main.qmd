@@ -21,46 +21,178 @@ library(knitr)
 # everything shown here is read from tables and figures saved by the
 # analysis notebooks; nothing is recalculated in this report
 read_table <- function(name) {
-  read.csv(file.path("outputs", "tables", name), check.names = FALSE)
-}
+  read.csv(file.path("outputs", "tables", name), check.names = FALSE)}
 ```
 
 # Introduction
 
-<!-- motivation, the three measures, and the research questions -->
+When people in Berkeley need help, they call the police. Police also act on their own, for example by making stops that no one called about. And some of what happens ends up recorded as a crime. These are three different views of public safety, and they don't have to line up. Police could be most active in places or at times where people rarely call, or crime could be reported where police rarely make stops.
+
+This project looks at how these three things compare across Berkeley in 2024 and 2025:
+
+- **Public demand:** calls for service made by the public
+- **Proactive police activity:** police stops that were not connected to a call
+- **Reported crime:** crime cases recorded by the Berkeley Police Department
+
+Each team member focused on one part, and the stop and crime analyses both compare against public calls:
+
+| Part | Research questions | Report |
+|---|---|---|
+| Calls for service (Julio Diaz) | When are calls made, from which sources, and for what types of incidents? | [Notebook](notebooks/00_calls_for_service.ipynb) |
+| Police stops (Heejae Lee) | Do stops happen in the same areas as public calls? How do stops per 100 calls change by hour and day? | [Stop report](02_stops-vs-calls.qmd) |
+| Reported crime (Brianna Jordan) | Is crime reported in the same areas as calls and stops? How do crime cases per 100 calls change by hour and day? | [Crime report](03_crime-vs-calls.qmd) |
+
+This report brings the three parts together. We describe where and when the patterns line up and where they don't. We don't try to explain why, or to judge whether policing levels are right.
 
 # Data
 
-the three BPD datasets, ZCTA boundaries, study period
+All three datasets come from the [Berkeley Police Department Transparency Initiative](https://bpd-transparency-initiative-berkeleypd.hub.arcgis.com/):
+
+| Dataset | What one record is | Used for |
+|---|---|---|
+| Calls for Service | One call (from the public or started by an officer) | Public demand, the comparison point for both other parts |
+| Berkeley PD Stop Data (2024–Current) | One person stopped; combined into one row per stop | Proactive police activity |
+| Berkeley PD Cases (2016–Current) | One charge; combined into one row per case | Reported crime |
+
+We also used the U.S. Census Bureau's 2024 ZIP Code Tabulation Area (ZCTA) boundaries to match stop locations to areas.
+
+For crime, we used the Cases dataset instead of the Arrests Log, because the Arrests Log only covers about the most recent month and has no location information.
+
+```{r}
+#| label: tbl-samples
+#| tbl-cap: "Records used in the main comparisons, 2024–2025"
+kable(
+  data.frame(
+    Measure = c("Public-initiated calls", "Proactive police stops",
+                "All police stops", "Crime cases"),
+    Records = c("89,574", "6,612", "8,752", "19,410"),
+    Notes = c("Calls not started by an officer",
+              "Stops not connected to a call for service",
+              "Used in the geographic comparison",
+              "After removing 162 non-criminal records")))
+```
+
+More details are in the [data sources](data/README.md) and [data dictionary](data/data_dictionary.md).
 
 # Methods and Assumptions
 
-shared definitions and the assumptions behind them
+To make the three parts comparable, we used the same choices everywhere:
+
+- **Study period:** January 1, 2024 through December 31, 2025, in Berkeley local time. These are the two most recent complete years in all three datasets.
+- **Public demand = public-initiated calls.** Some calls are started by officers (for example, almost all traffic stop and security check calls), so counting all calls would mix police activity into the measure of demand.
+- **Proactive activity = stops not connected to a call.** A stop that came from a call is a response to demand, not proactive activity.
+- **Areas = ZCTAs.** Calls and crime cases only have ZIP codes, so stops were matched to the same 13 ZCTAs using their coordinates.
+- **Comparisons use shares and ratios.** The three measures have very different totals, so we compare each area's or hour's share of the total, and the number of stops or crime cases per 100 public calls.
+
+These choices depend on a few assumptions:
+
+- **Calls are a reasonable measure of public demand.** They only include people who chose to call, so they miss needs that were never reported.
+- **Recorded times are in local time and reasonably accurate.** This is true for calls, but about a third of crime times are exactly on the hour, which suggests many are estimates. We checked how much this matters in the crime analysis.
+- **ZIP codes are close enough to ZCTAs.** They aren't identical, and some ZCTAs are mostly outside Berkeley, so their shares are small and less reliable.
+- **The datasets can be compared even though they aren't linked.** We compare totals by area and time, not individual calls matched to individual stops or crimes. So a ratio like "21.7 crime cases per 100 calls" doesn't mean that 21.7% of calls were about crimes.
+
+We used Pearson and Spearman correlations to measure how similar the patterns are across areas. None of the analysis uses random numbers, so no random seeds are needed. Each part also includes sensitivity checks, for example leaving out the UC campus, leaving out estimated crime times, or looking at each year separately.
 
 # Public Demand: Calls for Service
 
-summary of the calls analysis
+Calls for service are the baseline for the whole project, so this section summarizes what public demand looks like before comparing stops and crime to it. Julio's [calls notebook](notebooks/00_calls_for_service.ipynb) covers complete years from 2021 through 2025:
+
+- Berkeley had about 59,500 to 63,100 calls per year, and 74–78% were public-initiated.
+- Total calls peak in the early afternoon and are lowest around 5 AM. The share of calls started by the public is lowest at 7 AM (66%) and highest at 5 AM (89%), so officer-initiated activity makes up more of the morning calls.
+- Friday has the most calls per day and Sunday the fewest.
+- Some call types are almost entirely started by officers, such as traffic stops (99.9%) and security checks (98.6%). This is why the stop and crime comparisons only use public-initiated calls as the measure of demand.
+- Over time, traffic stop calls went up every year, while disturbance and noise calls went down.
+
+The same pattern shows up in the 2024–2025 public calls used in the rest of this report: they are lowest at 4–5 AM, highest in the afternoon (peaking at 4 PM), highest on Friday, and lowest on Sunday.
 
 # Where: Calls, Stops, and Crime by Area
 
-geographic results for stops and crime
+![Share of crime cases, public calls, and police stops in each ZCTA.](outputs/figures/crime_geographic_share_comparison.png){#fig-where width=100%}
+
+```{r}
+#| label: tbl-where
+#| tbl-cap: "How similar the area patterns are (Pearson and Spearman correlations across 13 ZCTAs)"
+cors <- read_table("crime_geographic_correlations.csv")
+
+kable(
+  data.frame(Comparison = cors$comparison,
+             Pearson = round(cors$pearson, 3),
+             Spearman = round(cors$spearman, 3)),
+  align = "lrr")
+```
+
+All three measures are concentrated in the same parts of Berkeley (@fig-where). 94704, the area around downtown and south of campus, has the largest share of public calls (26%), police stops (29%), and crime cases (27%), followed by 94710, 94703, and 94702.
+
+Crime and calls line up almost exactly. Every ZCTA's share of crime is within about 2.5 percentage points of its share of calls, and the correlation is 0.99. Stops also follow calls closely (0.97), but with bigger differences in a few places:
+
+- 94702 has 20% of stops but about 15% of both calls and crime.
+- 94720 (the UC campus) has about 3% of stops but almost no BPD calls or crime cases, since most campus calls go to the UC Police Department.
+- The more residential areas in the hills (94705, 94707, 94708, and 94709) have a bigger share of calls and crime than of stops.
+
+![Police stops and public calls across Berkeley ZCTAs, on a common color scale.](outputs/figures/stop_geographic_distribution_maps.png){#fig-maps width=100%}
+
+The maps in @fig-maps show the same thing for stops and calls: the overall pattern is similar, but stop activity is relatively heavier in the western and central areas.
+
+The type of crime also varies by area. The busiest ZCTAs (94704, 94702, and 94703) have a higher share of violent crime (18–19%) than the city overall (16%), while the hill areas are mostly property crime. Even so, property, violent, and other crime each follow calls very closely across areas.
+
+These results hold up when the UC campus or the ZCTAs with very few cases are left out, and in each year separately.
 
 # When: Calls, Stops, and Crime by Time
 
-temporal results for stops and crime
+![Share of public calls, proactive stops, and crime cases in each hour.](outputs/figures/combined_hourly_distribution.png){#fig-when-share width=100%}
+
+All three follow the same basic daily rhythm, low overnight and higher during the day (@fig-when-share), but they peak at different times. Proactive stops jump sharply at 8 AM, peak around 1 PM, and have a second bump late at night (9–11 PM). Crime cases are spread more evenly through the afternoon and evening, with spikes at midnight and noon.
+
+To compare them more directly, we look at the number of stops and crime cases per 100 public calls. Overall there are about 7.4 proactive stops and 21.7 crime cases for every 100 public calls. These are on very different scales, so in @fig-when-ratio each one is divided by its own overall ratio, where 1 means average.
+
+![Proactive stops and crime cases per public call by hour, relative to their own averages. The dashed line uses only crime cases with exact times.](outputs/figures/combined_hourly_ratio_index.png){#fig-when-ratio width=100%}
+
+The two patterns are almost opposite at several times of day:
+
+- **Morning (7–9 AM):** stops are well above average relative to calls, while crime is well below.
+- **Early morning (4–6 AM):** crime is above average, while stops are at their lowest.
+- **Late night (9 PM–midnight):** stops are high, while crime is around or below average (other than the midnight spike).
+- **Evening (5–8 PM):** crime is a bit above average, while stops are around or below average.
+
+The crime spikes at midnight and noon mostly come from crime times that were estimated and recorded exactly on the hour. Using only exact times (the dashed line), midnight drops to close to average and noon to about average, but the rest of the pattern stays the same.
+
+![Proactive stops and crime cases per public call by day of week, relative to their own averages.](outputs/figures/combined_weekday_ratio_index.png){#fig-when-day width=90%}
+
+The day of the week matters less than the hour, but stops and crime both have higher ratios on weekdays than weekends (@fig-when-day). The difference is much bigger for stops (7.96 vs. 5.84 per 100 calls) than for crime (22.2 vs. 20.2). Stops are highest in the middle of the week, while crime per call is highest on Monday and Tuesday.
 
 # Discussion
 
-what the three parts show together
+Across areas, the three measures tell a consistent story. The parts of Berkeley where people call for help the most are also where the most crime is reported and where police make the most stops. Crime follows calls even more closely than stops do. This makes sense, since many crime cases probably start with a call from the public. Stops are more concentrated than calls in a few areas, especially 94702 and the UC campus, and less concentrated in the residential hills.
+
+Across time, the picture is different. Relative to public calls, police stops are highest in the morning and late at night, and crime is highest in the early morning and evening. In other words, proactive police activity and reported crime don't peak at the same times of day, even though they happen in the same places. This could reflect patrol schedules, traffic enforcement during commute hours, or when crimes are discovered and reported, but our data can't tell us which.
+
+Overall, where people call for help, where police act, and where crime is reported line up closely. When they happen lines up less: police activity follows its own daily rhythm that is different from both public demand and reported crime.
 
 # Limitations
 
-shared limitations
+- **Calls and crime only include what was reported.** Needs that were never called in, and crimes that were never reported, aren't in the data.
+- **Proactive stops are measured with a proxy.** Stops not connected to a call are treated as proactive, which may not capture every officer-initiated activity.
+- **Many crime times are estimates.** Crime times also measure when the crime happened, while call times measure when the call was made.
+- **ZCTAs are large areas, and ZIP codes aren't exactly ZCTAs.** With 13 areas, a few of them tiny, the results only show broad patterns. Stop coordinates also have limited precision near area boundaries.
+- **The datasets are compared as totals.** Calls, stops, and crime cases aren't linked to each other, so the ratios don't describe what happened after any individual call.
+- **The calls summary covers 2021–2025**, while the stop and crime comparisons use 2024–2025.
+- **The analysis is descriptive.** It shows where and when these things happen together, not that one causes another.
 
 # Conclusion
 
-short answer to the overall question
+Where people call for help and where police act mostly line up in Berkeley. Public calls, police stops, and reported crime are concentrated in the same areas, especially around downtown and south of campus, with crime following calls almost exactly and stops following them closely. The main differences in place are a few areas with more stops than calls (94702 and the UC campus) and residential areas with fewer.
+
+When people call and when police act line up less. Relative to calls, proactive stops are highest in the morning and late at night, while reported crime is highest in the early morning and evening. These results held up across several sensitivity checks in each part of the analysis.
 
 # Reproducibility
 
-links to reports, notebooks, and how to rerun
+Each part of the project has its own notebooks, and the stop and crime parts each have a more detailed report:
+
+- **Calls for service** (Python): [00_calls_for_service.ipynb](notebooks/00_calls_for_service.ipynb)
+- **Police stops** (Python): notebooks [01](notebooks/01_stop_exploration.ipynb)–[04](notebooks/04_stop_temporal.ipynb) and the [stop report](02_stops-vs-calls.qmd)
+- **Reported crime** (R): notebooks [05](notebooks/05_crime_exploration.qmd)–[08](notebooks/08_crime_temporal.qmd) and the [crime report](03_crime-vs-calls.qmd)
+- **Combined figures** (R): [09_combined_figures.qmd](notebooks/09_combined_figures.qmd)
+
+Everything in this report is read from figures and tables saved in `outputs/`, and nothing is recalculated here. To rerun the whole project, follow the steps in the [README](README.md): download the raw data, run `make env` to set up the environment, and run `make all`.
+
+Data sources: Berkeley Police Department Transparency Initiative (Calls for Service, Stop Data 2024–Current, Cases 2016–Current) and U.S. Census Bureau 2024 TIGER/Line ZCTA boundaries. See [LICENSE](LICENSE) for how this work can be reused.
