@@ -1,10 +1,15 @@
 AI Usage Documentation — STAT 159 Final Project 3
+Team 10: Julio Diaz, Heejae Lee, Brianna Jordan
 
-Team: Team 10 (Julio Diaz, Heejae Lee, Brianna Jordan)
-Parts: Stop Data (RQ1 and RQ2) by Heejae Lee
-Date: November 26–28, 2026
-Tool: OpenAI ChatGPT
-Model: GPT-6.2
+Each team member used AI tools on their own part of the project. The
+sections below describe how each of us used them and what we checked
+ourselves.
+
+======================================================================
+1. Heejae Lee — Police Stop Analysis
+======================================================================
+Tool: OpenAI ChatGPT (GPT-6.2)
+Dates: November 26–28, 2026
 
 Research Question 1 — Geographic Analysis:
 I asked for guidance on comparing the geographic distribution of police stops with calls for service. The AI suggested using Census ZCTA boundaries as a common geographic unit because the two datasets contain different types of geographic information.
@@ -57,7 +62,10 @@ The analysis code is retained in notebooks/01_stop_exploration.ipynb, notebooks/
 
 The generated figures and analytical tables are saved in outputs/figures/ and outputs/tables/. My narrative report is maintained in 02_stops-vs-calls.qmd.
 
-Julio Diaz — AI assistance on Project 3
+======================================================================
+2. Julio Diaz — Calls for Service Analysis
+======================================================================
+Tool: ChatGPT
 
 Calls-for-service analysis
 I used ChatGPT to draft and revise code and terminal commands for
@@ -95,3 +103,35 @@ JupyterLab session URL and to draft commands for adding the clickable
 Binder badge to README.md and main.qmd. The successful launch verified
 that the environment started. Running every notebook in a fresh Binder
 session is a separate check.
+
+======================================================================
+3. Brianna Jordan — Crime Analysis, Main Report, and Website
+======================================================================
+Tool: Claude (Anthropic), Claude Opus 5.5
+Dates: November 29 – December 1, 2026
+
+I led the crime part of the project. I used Claude to draft code and
+text from my instructions, and I reviewed, tested, and revised
+everything before committing it.
+
+- Data: I chose the Berkeley PD Cases data after checking that the
+  Arrests Log only covers about a month and has no locations, and I
+  downloaded and set up the data.
+- Crime analysis: I built my R functions, unit tests, four crime
+  notebooks (05–08), and crime report (03_crime-vs-calls.qmd), using
+  Claude to draft the code and writing. I ran all 19 tests, rendered
+  every notebook, and checked the results.
+- Main report: I put together main.qmd and the combined figures
+  notebook (09), with Claude drafting them, and checked that
+  the numbers matched each part's results.
+- Reproducibility: I added the crime targets and make env fix to the
+  Makefile, R packages to environment.yml, the LICENSE, and my
+  documentation sections, with Claude drafting the changes.
+- Website: I set up and published the Quarto website, with Claude
+  drafting the configuration.
+- Decisions and review: I decided to do my part in R, match the team's
+  study period, areas, and file layout, and keep the writing simple, and
+  I caught and fixed problems like a broken README table.
+- Git: I made all my commits on separate branches, opened the issues
+  and pull requests, had teammates review them, and coordinated shared
+  pieces with the team. I used Claude for help with Git commands.
