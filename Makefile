@@ -8,10 +8,10 @@ QUARTO ?= quarto
 ENV_NAME = bpd-analysis
 
 .PHONY: all env report stop-analysis check-data test explore preprocess geographic temporal calls-for-service \
-	crime-analysis crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
+	crime-analysis crime-report crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
 
 # Default target: run every analysis
-all: report crime-analysis
+all: report crime-report
 
 # Complete police stop analysis pipeline
 stop-analysis: geographic temporal calls-for-service
@@ -62,6 +62,10 @@ report: stop-analysis
 
 # Complete crime analysis pipeline
 crime-analysis: crime-geographic crime-temporal
+
+# Render the crime narrative report after running the crime analysis
+crime-report: crime-analysis
+	$(QUARTO) render 03_crime-vs-calls.qmd
 
 # Check the raw crime data is downloaded
 crime-check-data:

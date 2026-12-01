@@ -150,7 +150,7 @@ For the stop analysis, the Makefile checks the required raw datasets, runs unit 
 Individual targets are also available:
 
 | Command | Purpose |
-|----|----|
+|------------------------------------|------------------------------------|
 | make check-data | Verify required raw files |
 | make test | Run unit tests |
 | make explore | Execute exploratory analysis |
@@ -165,9 +165,10 @@ Individual targets are also available:
 | make crime-geographic | Execute the crime geographic analysis |
 | make crime-temporal | Execute the crime temporal analysis |
 | make crime-analysis | Execute the complete crime analysis |
+| make crime-report | Execute the crime analysis and render the crime report |
 | make env | Create or update the Conda environment |
 | make report | Execute the stop analysis and render its Quarto report |
-| make all | Run all analyses and render the stop report |
+| make all | Run all analyses and render both reports |
 
 `make test` runs both the Python and R unit tests. The crime notebooks only need the raw crime file, since they read the call and stop counts from the tables saved by the stop analysis.
 
