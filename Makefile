@@ -5,6 +5,7 @@ NBCONVERT = $(PYTHON) -m nbconvert
 NB_OPTIONS = --to notebook --execute --ExecutePreprocessor.timeout=1200 --ExecutePreprocessor.kernel_name=python3 --inplace
 RSCRIPT ?= Rscript
 QUARTO ?= quarto
+ENV_NAME = bpd-analysis
 
 .PHONY: all env report stop-analysis check-data test explore preprocess geographic temporal calls-for-service \
 	crime-analysis crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
@@ -43,9 +44,15 @@ temporal: preprocess
 calls-for-service: check-data
 	$(NBCONVERT) $(NB_OPTIONS) notebooks/04_calls_for_service.ipynb
 
-# Create the reproducible Conda environment
+# Create the Conda environment, or update it if it already exists
 env:
-	conda env create -f environment.yml
+	@if conda env list | grep -q "^$(ENV_NAME) "; then \
+		echo "Updating existing $(ENV_NAME) environment"; \
+		conda env update -n $(ENV_NAME) -f environment.yml --prune; \
+	else \
+		echo "Creating $(ENV_NAME) environment"; \
+		conda env create -f environment.yml; \
+	fi
 
 # Generate the narrative report after completing the analysis
 report: stop-analysis
@@ -81,3 +88,4 @@ crime-geographic: crime-preprocess
 # Crime RQ2: temporal analysis (uses the stop temporal tables)
 crime-temporal: crime-preprocess
 	$(QUARTO) render notebooks/08_crime_temporal.qmd
+	
