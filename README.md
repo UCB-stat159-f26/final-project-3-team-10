@@ -1,5 +1,8 @@
 # Where People Call for Help vs. Where Police Act
 
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-3-team-10/main)
+
+
 STAT 159 — Final Project 3\
 UC Berkeley, Fall 2026\
 Team 10 (Julio Diaz, Heejae Lee, Brianna Jordan)
