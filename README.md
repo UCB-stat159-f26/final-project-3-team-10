@@ -2,6 +2,8 @@
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-3-team-10/main)
 
+**Website:** https://ucb-stat159-f26.github.io/final-project-3-team-10/
+
 
 STAT 159 — Final Project 3\
 UC Berkeley, Fall 2026\
@@ -113,7 +115,7 @@ Follow the instructions in [Data Sources and Acquisition](data/README.md).
 
 Download the required BPD datasets and supplementary Census ZCTA boundaries and place them in the specified locations under `data/raw/`.
 
-Raw datasets are excluded from Git version control.
+Raw datasets are excluded from Git version control. The notebooks that start from raw data (00 through 06) need these downloads before they can run, including on Binder. Notebooks 07 through 09 and the reports use the processed data and saved tables in the repository, so they run without the raw data.
 
 The stop and calls datasets were downloaded on November 26, 2026, and the crime cases dataset on November 29, 2026. Because the source datasets may be updated, later downloads may not reproduce the exact original results.
 

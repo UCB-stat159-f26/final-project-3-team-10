@@ -42,7 +42,6 @@ Testing the Makefile helped identify missing notebook code, which I recovered an
 
 Overall, this project helped me develop a better understanding of how data analysis, documentation, testing, version control, and reproducibility work together in a data science project.
 
-The remaining team members will add their contributions and individual reflections as their work is completed.
 
 # Julio Diaz — Calls for Service Analysis
 
