@@ -1,0 +1,227 @@
+---
+title: Calls for Service and Public Demand in Berkeley
+subtitle: Temporal and Call Type Analysis, 2024–2025
+author: Julio Diaz
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .qmd
+      format_name: quarto
+      format_version: '1.0'
+      jupytext_version: 1.19.5
+  kernelspec:
+    display_name: Python 3 (ipykernel)
+    language: python
+    name: python3
+---
+
+# Introduction
+
+Calls for service show when people requested police assistance and when officers initiated activity. This report describes both sources and provides context for the team's comparisons of public demand, police stops, and reported crime.
+
+## Research Questions
+
+1. How do call volume and the mix of call sources vary by month, weekday, and hour of day?
+2. How does the source mix differ across common call types, and how have annual counts changed over time?
+
+# Data and Methods
+
+I used the Berkeley Police Department's Calls for Service dataset, filtered to records identified as Berkeley with no non-Berkeley address listed. I converted timestamps to Berkeley local time, classified calls as public-initiated, officer-initiated, or unclassified, and checked key fields for missing values and exact duplicate rows.
+
+The main analysis covers January 2024 through December 2025, matching the stop and crime reports. The annual trend figures use the five complete calendar years from 2021 through 2025 for historical context. Data acquisition instructions and variable definitions are in the [Data Sources](data/README.md) and [Data Dictionary](data/data_dictionary.md).
+
+## Source Classification and Comparison Methods
+
+Public-initiated calls provide a measure of recorded requests for police service. Officer-initiated calls capture activity recorded as starting with an officer. The unclassified group keeps records with source labels that could not be assigned confidently to either group. I kept that group visible in the summaries so readers can see how much of the total falls outside the two main categories.
+
+I used three measures to answer different questions. Counts show how many calls were recorded. Source shares use all calls within a month, weekday, hour, or call type as the denominator. Average daily weekday counts divide by the number of times each weekday occurred in the study period. This makes the weekday averages comparable even when the days occur different numbers of times.
+
+## What Counts as Public Demand?
+
+The source field records how a call entered the system. I classified telephone, 911, online, cellular, and voice-over-IP records as public-initiated. I classified officer-initiated, on-view, and traffic-stop source labels as officer-initiated. Other labels and missing sources were kept as unclassified. Keeping that third group in the denominator makes it possible to see how much of the total falls outside the two main groups.
+
+The 2024–2025 hourly table contains **120,419 total calls**, of which **89,574 (74.4%)** were public-initiated. The calls notebook summarizes records across sources. The team’s cross-dataset comparisons use the public subset as their measure of recorded demand. Geographic comparisons can have a smaller sample because they also require a usable geographic identifier.
+
+## How the Measures Are Calculated
+
+- **Volume** is the number of records in a group. The hourly totals pool records from the same local clock hour across both years.
+- **Source share** is the percentage of records within a group that came from a given source. The denominator includes public, officer, and unclassified calls.
+- **Average weekday volume** divides each weekday’s total by the number of calendar dates on which it occurred. For example, Friday’s average uses the number of Fridays in the study period.
+
+These measures help distinguish three questions: when the most calls were recorded, how the source mix changed, and how many calls a given weekday typically recorded.
+
+# Temporal Patterns
+
+## Monthly Volume
+
+The monthly chart averages each calendar month's total across 2024 and 2025. These are monthly totals averaged across years, so differences in the number of days per month can affect the comparison.
+
+![Average call volume by calendar month across 2024 and 2025.](outputs/figures/calls_monthly_volume_2024_2025.png)
+
+### Month-by-Month Results
+
+Across the two study years, **Oct** had the highest average monthly volume (5,527 calls), while **Jun** had the lowest (4,703 calls). The last two columns show the lower and higher of the two yearly counts for each month. With only two observations per month, these comparisons describe the study period. Establishing whether the same monthly pattern holds over a longer period would require more years.
+
+| Month | Average calls | Lower annual count | Higher annual count |
+| --- | ---: | ---: | ---: |
+| Jan | 4,837 | 4,730 | 4,944 |
+| Feb | 4,707 | 4,675 | 4,739 |
+| Mar | 5,124 | 5,091 | 5,157 |
+| Apr | 5,066 | 5,010 | 5,123 |
+| May | 5,012 | 4,991 | 5,033 |
+| Jun | 4,703 | 4,487 | 4,919 |
+| Jul | 4,934 | 4,685 | 5,182 |
+| Aug | 5,258 | 5,142 | 5,374 |
+| Sep | 5,474 | 5,408 | 5,540 |
+| Oct | 5,527 | 5,454 | 5,600 |
+| Nov | 4,781 | 4,755 | 4,807 |
+| Dec | 4,786 | 4,694 | 4,879 |
+
+## Local Hour
+
+Across both years combined, the 4 p.m. hour had the most public-initiated calls (5,533), and the 5 a.m. hour had the fewest (1,402). The figure shows the percentage of calls from each source within an hour. At 5 a.m., for example, call volume was low even though the public accounted for about 86% of calls recorded during that hour.
+
+![Share of calls by source within each local hour, 2024–2025.](outputs/figures/calls_hourly_source_shares_2024_2025.png)
+
+### Hourly Volume and Source Mix
+
+The hours with the highest totals depend on which source is being counted. Across all sources, the highest volume was at **4 p.m.** (7,629 calls). Officer-initiated calls peaked at **1 p.m.** (2,177 calls). The public peak came at 4 p.m. The table highlights these differences and includes 11 p.m. as an evening comparison.
+
+| Local hour | Public calls | Officer calls | All calls | Public share |
+| --- | ---: | ---: | ---: | ---: |
+| 5 a.m. | 1,402 | 223 | 1,626 | 86.2% |
+| 7 a.m. | 2,659 | 1,225 | 3,884 | 68.5% |
+| 1 p.m. | 5,164 | 2,177 | 7,342 | 70.3% |
+| 4 p.m. | 5,533 | 2,096 | 7,629 | 72.5% |
+| 11 p.m. | 3,519 | 1,189 | 4,710 | 74.7% |
+
+The early morning illustrates why the denominator matters. At 5 a.m., public calls made up a large share of a small total. By 7 a.m., the number of public calls had increased, and officer calls had increased enough to reduce the public share. The two hours therefore tell different stories about how many calls were recorded and how those calls entered the system.
+
+## Day of Week
+
+I divided each weekday's total by the number of times that day occurred in the study period. Fridays averaged the most public-initiated calls (133.9 per day), and Sundays averaged the fewest (110.8 per day).
+
+![Average calls per calendar day by weekday and source, 2024–2025.](outputs/figures/calls_weekday_daily_average_2024_2025.png)
+
+### Daily Averages Across the Week
+
+| Day | Public calls per day | Officer calls per day | Unclassified per day |
+| --- | ---: | ---: | ---: |
+| Monday | 119.6 | 41.4 | 0.0 |
+| Tuesday | 120.8 | 51.7 | 0.0 |
+| Wednesday | 122.8 | 51.9 | 0.0 |
+| Thursday | 124.1 | 47.9 | 0.0 |
+| Friday | 133.9 | 41.1 | 0.0 |
+| Saturday | 125.8 | 33.7 | 0.0 |
+| Sunday | 110.8 | 27.4 | 0.0 |
+
+Public calls averaged **23.1 more per day on Fridays than on Sundays**. Officer-initiated calls followed a different weekly pattern, averaging about 52 per day on Tuesday and Wednesday and 27.4 on Sunday. Friday had the highest public average even though its officer average was lower than midweek. That difference helps explain why a weekly pattern based on all calls can differ from one based on public calls alone.
+
+## How the Source Mix Changes Over Time
+
+The share of calls initiated by the public was about 86.2% in the 5 a.m. hour and 68.5% in the 7 a.m. hour. The 5 a.m. hour still had fewer public calls in absolute terms. The two measures answer different questions: the count measures recorded demand, and the share describes the mix of sources among calls that came in.
+
+![Share of calls by source within each calendar month, 2024–2025.](outputs/figures/calls_monthly_source_shares_2024_2025.png)
+
+The monthly source shares complement the monthly volume chart. A month can have a higher public share even when its total call count is lower, because the share depends on the volume from each source group.
+
+## Answer to Research Question 1
+
+Public call volume varied by hour and day of week. The largest hourly total occurred at 4 p.m., and Friday had the highest daily average. The public share also varied across hours, so the overall call count and the public share give different views of when recorded demand was greatest.
+
+# Call Types and Annual Trends
+
+The 2024–2025 chart ranks common call types by volume and shows how each total breaks down by source. Traffic stops and security checks are examples of common categories dominated by officer-initiated records. This distinction matters because the team uses public-initiated calls as its measure of recorded public demand.
+
+![Most common call types by source, 2024–2025.](outputs/figures/calls_top_call_types_2024_2025.png)
+
+The longer annual series shows that recorded traffic-stop calls rose each year, from 2,996 in 2021 to 4,081 in 2025. Noise-disturbance calls fell from 2,611 to 2,115 over the same period, with a small increase in the final year.
+
+![Annual counts for common call types, 2021–2025.](outputs/figures/calls_annual_call_type_trends_2021_2025.png)
+
+## Which Call Types Come From the Public?
+
+The table ranks the categories shown in the notebook by total volume during 2024–2025. The public share is calculated separately for each row. A category can rank high in overall volume while adding relatively few calls to the public subset. Traffic stops and security checks illustrate why the source breakdown matters when interpreting the most common call types.
+
+| Call type | All calls | Public calls | Officer calls | Public share |
+| --- | ---: | ---: | ---: | ---: |
+| CFS SEC - Security Check | 13,351 | 141 | 13,207 | 1.1% |
+| CFS 415 - Disturbance | 10,365 | 10,277 | 87 | 99.2% |
+| CFS T - Traffic Stop | 8,074 | 5 | 8,069 | 0.1% |
+| CFS 1033A - Audible Alarm | 7,545 | 7,537 | 8 | 99.9% |
+| CFS 1042 - Welfare Check | 6,096 | 5,957 | 138 | 97.7% |
+| CFS W911 - Wireless 911 | 5,320 | 5,319 | 0 | 100.0% |
+| CFS 484 - Theft | 4,943 | 4,611 | 332 | 93.3% |
+| CFS 415E - Noise Disturbance | 4,174 | 4,158 | 16 | 99.6% |
+| CFS PRKVIO - Parking Violation | 4,035 | 1,871 | 2,163 | 46.4% |
+| CFS ADVICE - Advice | 3,700 | 3,612 | 84 | 97.6% |
+| CFS AID - Aid to Citizen | 3,577 | 2,986 | 587 | 83.5% |
+| CFS SUSCIR - Susp. Circ. | 3,557 | 3,313 | 244 | 93.1% |
+
+## Five Years of Counts in Context
+
+| Year | All calls | Public calls | Officer calls | Public share |
+| --- | ---: | ---: | ---: | ---: |
+| 2021 | 60,734 | 45,858 | 14,857 | 75.5% |
+| 2022 | 61,524 | 46,550 | 14,962 | 75.7% |
+| 2023 | 63,095 | 49,182 | 13,798 | 77.9% |
+| 2024 | 60,857 | 45,228 | 15,619 | 74.3% |
+| 2025 | 59,562 | 44,346 | 15,208 | 74.5% |
+
+The annual totals show the scale of recorded calls across the five complete years used for historical context. The next table follows the call types selected for the annual trend figure. Its set of categories is based on the longer period, so it can differ from the 2024–2025 ranking above.
+
+| Call type | 2021 | 2022 | 2023 | 2024 | 2025 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CFS SEC - Security Check | 6,975 | 5,857 | 4,819 | 6,875 | 6,476 |
+| CFS 415 - Disturbance | 5,608 | 5,617 | 5,496 | 5,205 | 5,160 |
+| CFS 1033A - Audible Alarm | 3,681 | 4,012 | 4,236 | 3,996 | 3,549 |
+| CFS T - Traffic Stop | 2,996 | 3,221 | 3,939 | 3,993 | 4,081 |
+| CFS 1042 - Welfare Check | 2,802 | 2,751 | 2,808 | 2,945 | 3,151 |
+| CFS W911 - Wireless 911 | 2,579 | 2,813 | 3,142 | 2,459 | 2,861 |
+| CFS 484 - Theft | 2,161 | 2,266 | 2,412 | 2,499 | 2,444 |
+| CFS 415E - Noise Disturbance | 2,611 | 2,485 | 2,318 | 2,059 | 2,115 |
+
+Traffic-stop calls increased in each year shown. Noise-disturbance calls ended below their 2021 count, even though they rose slightly from 2024 to 2025. Looking at the yearly sequence alongside the first and last observations helps distinguish a steady change from a trend with reversals.
+
+## Annual Call Volume and Source Shares
+
+The annual source share chart places the 2024–2025 results within the five complete calendar years available for the trend analysis. Public-initiated calls accounted for roughly three quarters of recorded calls in each year.
+
+![Annual shares of calls by source, 2021–2025.](outputs/figures/calls_annual_source_shares_2021_2025.png)
+
+The annual call type trends add detail to that overall picture. Traffic-stop calls rose over the period, while noise-disturbance calls ended below their 2021 count. These changes describe individual categories and can occur even when the overall source mix changes relatively little.
+
+## Answer to Research Question 2
+
+The mix of call sources depends on the type of call. Traffic stops and security checks were largely officer initiated, so counting every call as a request from the public would mix different kinds of activity. The five-year series also shows that common categories moved in different directions, which is why the report considers call types alongside overall volume.
+
+# Limitations
+
+The dataset captures recorded calls for service. It cannot measure needs that were never reported. Source categories depend on the labels in the original records, and the temporal summaries pool observations across the study period. The analysis describes patterns in the records without establishing their causes.
+
+## How This Analysis Supports the Team Report
+
+Public-initiated calls provide a common reference for the stop and crime analyses. The hourly and weekday summaries first establish when calls from the public were most frequent. The companion reports then compare those time patterns with proactive police stops and reported crime. This report describes the calls themselves. The companion reports address how the three measures line up.
+
+The results are based on aggregated records. A call in a given hour or area cannot be linked to a specific stop or crime case through these summaries. Differences in reporting behavior, staffing, or how records were classified could all affect the observed patterns. The comparisons are best read as descriptions of the records during the study period.
+
+# Conclusion
+
+During 2024–2025, recorded public demand was highest in the late afternoon by hour and on Fridays by average daily volume. The source breakdown also shows why calls should be classified before comparing public demand with police stops and reported crime.
+
+# References and Reproducibility
+
+The [calls for service notebook](notebooks/00_calls_for_service.ipynb) contains the Python analysis and generates the figures and tables in `outputs/`. Follow the [project README](README.md) to set up the environment and obtain the required data, then run:
+
+\`\`\`bash
+make calls-for-service
+quarto render 01_calls-for-service.qmd
+\`\`\`
+
+If the figures are already present in the checkout, the Quarto command can render this report on its own. The [combined team report](main.qmd) brings the calls, stops, and crime results together.
