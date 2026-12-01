@@ -8,7 +8,7 @@ QUARTO ?= quarto
 ENV_NAME = bpd-analysis
 
 .PHONY: all env report stop-analysis check-data test explore preprocess geographic temporal calls-for-service \
-	combined-figures main crime-analysis crime-report crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
+	combined-figures main calls-report crime-analysis crime-report crime-check-data crime-test crime-explore crime-preprocess crime-geographic crime-temporal
 
 # Default target: run every analysis and render all reports
 all: main
@@ -99,7 +99,11 @@ crime-temporal: crime-preprocess
 combined-figures: stop-analysis crime-analysis
 	$(QUARTO) render notebooks/09_combined_figures.qmd
 
+# Render the calls report after running the calls analysis
+calls-report: calls-for-service
+	$(QUARTO) render 01_calls-for-service.qmd
+
 # Render the main narrative after everything else
-main: report crime-report combined-figures
+main: report calls-report crime-report combined-figures
 	$(QUARTO) render main.qmd
 	

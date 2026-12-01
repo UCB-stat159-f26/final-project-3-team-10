@@ -38,7 +38,7 @@ Each team member focused on one part, and the stop and crime analyses both compa
 
 | Part | Research questions | Report |
 |---|---|---|
-| Calls for service (Julio Diaz) | When are calls made, from which sources, and for what types of incidents? | [Notebook](notebooks/00_calls_for_service.ipynb) |
+| Calls for service (Julio Diaz) | When are calls made, from which sources, and for what types of incidents? | [Calls report](01_calls-for-service.qmd) |
 | Police stops (Heejae Lee) | Do stops happen in the same areas as public calls? How do stops per 100 calls change by hour and day? | [Stop report](02_stops-vs-calls.qmd) |
 | Reported crime (Brianna Jordan) | Is crime reported in the same areas as calls and stops? How do crime cases per 100 calls change by hour and day? | [Crime report](03_crime-vs-calls.qmd) |
 
@@ -192,9 +192,9 @@ When people call and when police act line up less. Relative to calls, proactive 
 
 # Reproducibility
 
-Each part of the project has its own notebooks, and the stop and crime parts each have a more detailed report:
+Each part of the project has its own notebooks and a more detailed report:
 
-- **Calls for service** (Python): [00_calls_for_service.ipynb](notebooks/00_calls_for_service.ipynb)
+- **Calls for service** (Python): [00_calls_for_service.ipynb](notebooks/00_calls_for_service.ipynb) and the [calls report](01_calls-for-service.qmd)
 - **Police stops** (Python): notebooks [01](notebooks/01_stop_exploration.ipynb)–[04](notebooks/04_stop_temporal.ipynb) and the [stop report](02_stops-vs-calls.qmd)
 - **Reported crime** (R): notebooks [05](notebooks/05_crime_exploration.qmd)–[08](notebooks/08_crime_temporal.qmd) and the [crime report](03_crime-vs-calls.qmd)
 - **Combined figures** (R): [09_combined_figures.qmd](notebooks/09_combined_figures.qmd)

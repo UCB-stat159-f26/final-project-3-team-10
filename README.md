@@ -20,7 +20,7 @@ The motivation is to see how three different measures line up across Berkeley: w
 
 | Component | Contributor | Language | Narrative report |
 |------------------|------------------|------------------|------------------|
-| Calls for service | Julio Diaz | Python | – |
+| Calls for service | Julio Diaz | Python | [01_calls-for-service.qmd](01_calls-for-service.qmd) |
 | Police stops vs. calls | Heejae Lee | Python | [02_stops-vs-calls.qmd](02_stops-vs-calls.qmd) |
 | Crime vs. calls and stops | Brianna Jordan | R | [03_crime-vs-calls.qmd](03_crime-vs-calls.qmd) |
 
@@ -183,6 +183,7 @@ Individual targets are also available:
 | make crime-report | Execute the crime analysis and render the crime report |
 | make env | Create or update the Conda environment |
 | make report | Execute the stop analysis and render its Quarto report |
+| make calls-report | Run the calls analysis and render the calls report |
 | make combined-figures | Make the combined calls, stops, and crime figures |
 | make main | Run everything and render the main report |
 | make all | Run all analyses and render all reports (same as make main) |
