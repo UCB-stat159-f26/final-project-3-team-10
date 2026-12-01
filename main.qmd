@@ -1,0 +1,66 @@
+---
+title: "Where People Call for Help vs. Where Police Act"
+subtitle: "Calls for Service, Police Stops, and Reported Crime in Berkeley, 2024–2025"
+author: "Julio Diaz, Heejae Lee, and Brianna Jordan"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(knitr)
+
+# everything shown here is read from tables and figures saved by the
+# analysis notebooks; nothing is recalculated in this report
+read_table <- function(name) {
+  read.csv(file.path("outputs", "tables", name), check.names = FALSE)
+}
+```
+
+# Introduction
+
+<!-- motivation, the three measures, and the research questions -->
+
+# Data
+
+the three BPD datasets, ZCTA boundaries, study period
+
+# Methods and Assumptions
+
+shared definitions and the assumptions behind them
+
+# Public Demand: Calls for Service
+
+summary of the calls analysis
+
+# Where: Calls, Stops, and Crime by Area
+
+geographic results for stops and crime
+
+# When: Calls, Stops, and Crime by Time
+
+temporal results for stops and crime
+
+# Discussion
+
+what the three parts show together
+
+# Limitations
+
+shared limitations
+
+# Conclusion
+
+short answer to the overall question
+
+# Reproducibility
+
+links to reports, notebooks, and how to rerun
