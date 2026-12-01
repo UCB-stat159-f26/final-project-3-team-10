@@ -26,6 +26,19 @@ The motivation is to see how three different measures line up across Berkeley: w
 
 All parts use the same study period (January 2024 through December 2025), the same definition of public-initiated calls, and the same 13 ZCTAs for geographic comparisons.
 
+## Calls for Service Analysis
+
+**Contributor:** Julio Diaz
+
+**Assigned Component:** Calls for Service Data
+
+### Research Questions
+
+1.  How do call volume and the mix of call sources vary by month, day of week, and hour of day in Berkeley?
+2.  How does the source mix differ across common call types, and how have their annual counts changed over time?
+
+The main comparisons cover January 2024 through December 2025 in Berkeley local time, matching the stop and crime analyses. The notebook also shows annual trends from 2021 through 2025 for historical context.
+
 ## Police Stop Analysis
 
 **Contributor:** Heejae Lee
@@ -196,6 +209,7 @@ Figures and tables are stored separately from the analysis notebooks to support 
 
 | Research Question | Analysis Notebook | Final Answer |
 |------------------------|------------------------|------------------------|
+| Calls: How do call volume and source mix vary over time and across call types? | [Notebook 00](notebooks/00_calls_for_service.ipynb) | [Public Demand: Calls for Service](main.qmd#public-demand-calls-for-service) |
 | RQ1: Geographic distribution of police stops and calls for service | [Notebook 03](notebooks/03_stop_geographic.ipynb) | Section 13: Final Findings and Limitations |
 | RQ2: Temporal variation in stop-to-call ratios | [Notebook 04](notebooks/04_stop_temporal.ipynb) | Section 9: Final Findings and Limitations |
 | Crime RQ1: Geographic distribution of crime, calls, and stops | [Notebook 07](notebooks/07_crime_geographic.qmd) | Section: Answer to Research Question 1 |
@@ -210,6 +224,11 @@ For the crime analysis, notebooks 05 and 06 explore and clean the crime data, an
 The main findings will also be presented in the final report without displaying computational code.
 
 ## Key Findings
+
+### Calls for Service
+
+-   In 2024–2025, public-initiated calls peaked in the 4 p.m. hour (5,533 calls) and were lowest in the 5 a.m. hour (1,402 calls), in Berkeley local time.
+-   Fridays averaged the most public-initiated calls per day (133.9), and Sundays averaged the fewest (110.8).
 
 ### Geographic Analysis
 
