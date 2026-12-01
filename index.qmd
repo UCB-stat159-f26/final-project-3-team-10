@@ -35,4 +35,6 @@ The main report brings all three parts together. Each part also has its own repo
 
 The code, data documentation, and instructions are on [GitHub](https://github.com/UCB-stat159-f26/final-project-3-team-10). See the README for how to set up the environment and run `make all`. Our [contributions and reflections](contributions.qmd) describe who did what.
 
-<!-- Binder badge goes here once the Binder link is set up -->
+You can also run the notebooks in your browser with Binder:
+
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/UCB-stat159-f26/final-project-3-team-10/main)
