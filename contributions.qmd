@@ -55,6 +55,10 @@ I was responsible for the Berkeley calls-for-service component of the project. M
 - Creating summary tables, visualizations, and written interpretations for the analysis.
 - Adding the notebook to the Makefile workflow and documenting how to run it.
 
+- Wrote and rendered [`01_calls-for-service.qmd`](01_calls-for-service.qmd). I aligned the primary comparisons with the stop and crime analyses for 2024–2025 and included annual trends from 2021–2025 for context.
+- Updated the calls-for-service notebook to export figures as PNGs and summary tables as CSVs under `outputs/`. I reran the notebook in DataHub and checked that it generated the key figures the reports could reuse.
+- Troubleshot the Binder build, tested a change to the Python 3.13 version constraint, and verified that the project launched in JupyterLab. I added the clickable Binder badge to `README.md` and `main.qmd`.
+
 ## Individual Reflection
 
 This analysis taught me to give counts the right context before comparing them. For example, I used complete years for the monthly, weekday, and hourly comparisons, and treated 2026 as partial when looking at annual totals. I also learned to describe patterns in the data without claiming they explain why calls occurred.

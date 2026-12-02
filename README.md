@@ -309,6 +309,8 @@ Additional team contributions will be incorporated before final submission.
 
 I developed `notebooks/00_calls_for_service.ipynb`, which checks the call data and analyzes Berkeley calls for service by source, year, month, weekday, local hour, and call type. The notebook includes summary tables, visualizations, and written interpretations. It can be run with `make calls-for-service` and is included in the full analysis pipeline.
 
+I wrote and rendered the [calls-for-service report](01_calls-for-service.qmd), aligned its primary comparisons with the 2024–2025 stop and crime analyses, and updated the notebook to save reusable figures and tables under `outputs/`. I also troubleshot the Binder build, verified that the project launched in JupyterLab, and added the Binder badge to the README and main report.
+
 This analysis helped me practice checking data quality and choosing fair comparisons, such as using complete years when comparing monthly patterns. I also learned to describe patterns in the data without treating them as explanations for why calls occurred. My full reflection is in [contributions.qmd](contributions.qmd).
 
 ### Crime Analysis - Brianna Jordan
