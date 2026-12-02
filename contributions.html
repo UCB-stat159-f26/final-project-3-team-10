@@ -289,7 +289,6 @@ ul.task-list li input[type="checkbox"] {
 <p>The geographic analysis was particularly challenging because the two datasets represented locations differently. Working through spatial matching and boundary uncertainty helped me understand the importance of checking whether analytical assumptions could affect the results.</p>
 <p>I also learned that having existing figures and tables does not necessarily guarantee that an analysis is reproducible. Testing the Makefile helped identify missing notebook code, which I recovered and verified before proceeding.</p>
 <p>Overall, this project helped me develop a better understanding of how data analysis, documentation, testing, version control, and reproducibility work together in a data science project.</p>
-<p>The remaining team members will add their contributions and individual reflections as their work is completed.</p>
 </section>
 </section>
 <section id="julio-diaz-calls-for-service-analysis" class="level1">
@@ -298,11 +297,14 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="individual-contributions-1">Individual Contributions</h2>
 <p>I was responsible for the Berkeley calls-for-service component of the project. My contributions included:</p>
 <ul>
-<li>Grouping call-source labels into public-initiated, officer-initiated, and unclassified categories.</li>
-<li>Checking key fields for missing values and checking for exact duplicate records.</li>
-<li>Analyzing call counts and source patterns by year, month, weekday, local hour, and call type.</li>
-<li>Creating summary tables, visualizations, and written interpretations for the analysis.</li>
-<li>Adding the notebook to the Makefile workflow and documenting how to run it.</li>
+<li><p>Grouping call-source labels into public-initiated, officer-initiated, and unclassified categories.</p></li>
+<li><p>Checking key fields for missing values and checking for exact duplicate records.</p></li>
+<li><p>Analyzing call counts and source patterns by year, month, weekday, local hour, and call type.</p></li>
+<li><p>Creating summary tables, visualizations, and written interpretations for the analysis.</p></li>
+<li><p>Adding the notebook to the Makefile workflow and documenting how to run it.</p></li>
+<li><p>Wrote and rendered <a href="./01_calls-for-service.html"><code>01_calls-for-service.qmd</code></a>. I aligned the primary comparisons with the stop and crime analyses for 2024–2025 and included annual trends from 2021–2025 for context.</p></li>
+<li><p>Updated the calls-for-service notebook to export figures as PNGs and summary tables as CSVs under <code>outputs/</code>. I reran the notebook in DataHub and checked that it generated the key figures the reports could reuse.</p></li>
+<li><p>Troubleshot the Binder build, tested a change to the Python 3.13 version constraint, and verified that the project launched in JupyterLab. I added the clickable Binder badge to <code>README.md</code> and <code>main.qmd</code>.</p></li>
 </ul>
 </section>
 <section id="individual-reflection-1" class="level2">
@@ -417,7 +419,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/UCB-stat159-f26\.github\.io\/final-project-3-team-10\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
