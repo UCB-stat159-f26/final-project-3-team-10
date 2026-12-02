@@ -315,6 +315,8 @@ This analysis helped me practice checking data quality and choosing fair compari
 
 ### Crime Analysis - Brianna Jordan
 
-I did the crime part of the project in R, including the crime notebooks (`05` to `08`), the R functions and tests in `src/crime_utils.R`, and the crime report in `03_crime-vs-calls.qmd`. I also added the crime sections to the documentation, the crime targets to the Makefile, the R packages to `environment.yml`, and the LICENSE.
+I developed the crime analysis in R: `notebooks/05_crime_exploration.qmd` and `06_crime_preprocessing.qmd` explore and clean the Berkeley PD Cases data, and `07_crime_geographic.qmd` and `08_crime_temporal.qmd` compare crime with public calls and police stops by area and by time. The notebooks use seven tested functions in `src/crime_utils.R`, save their figures and tables under `outputs/`, and can be run with `make crime-analysis`.
+
+I wrote the [crime report](03_crime-vs-calls.qmd) and the [main report](main.qmd), along with `notebooks/09_combined_figures.qmd` for the combined figures. I also added the crime and main report targets and the `make env` update to the Makefile, the R packages to `environment.yml`, the LICENSE, the crime sections of the documentation, and the Quarto website.
 
 This analysis taught me to look closely at the data before trusting it. The arrests data only covered about a month, the crime data had one row per charge instead of per case, and the midnight spike in my results mostly came from estimated times. My full reflection is in [contributions.qmd](contributions.qmd).
